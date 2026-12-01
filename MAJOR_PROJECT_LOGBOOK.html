@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Major Project Logbook - InsureChain</title>
+<style>
+  @page {
+    size: A4;
+    margin: 20mm;
+  }
+  body {
+    font-family: 'Times New Roman', Times, serif;
+    color: #111;
+    line-height: 1.45;
+    background: #fdfdfd;
+    margin: 0;
+    padding: 0;
+  }
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 20px auto;
+    padding: 22mm 20mm;
+    background: #fff;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    box-sizing: border-box;
+    position: relative;
+    page-break-after: always;
+  }
+  @media print {
+    body {
+      background: none;
+    }
+    .page {
+      margin: 0;
+      box-shadow: none;
+      width: auto;
+      min-height: auto;
+      padding: 0;
+      page-break-after: always;
+    }
+    .no-print {
+      display: none;
+    }
+  }
+  .header-btn {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #0d6efd;
+    color: white;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-family: Arial, sans-serif;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    border: none;
+    z-index: 1000;
+  }
+  .header-btn:hover {
+    background: #0b5ed7;
+  }
+  h1, h2, h3, h4 {
+    text-align: center;
+    color: #1a365d;
+    margin-top: 0;
+  }
+  h1 {
+    font-size: 23pt;
+    font-weight: bold;
+    letter-spacing: 1px;
+    margin-bottom: 25px;
+  }
+  h2 {
+    font-size: 15pt;
+    font-weight: bold;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    border-bottom: 2px solid #1a365d;
+    padding-bottom: 6px;
+  }
+  h3 {
+    font-size: 13pt;
+    margin-top: 15px;
+    margin-bottom: 8px;
+    text-align: left;
+    color: #000;
+  }
+  p, li {
+    font-size: 11pt;
+    text-align: justify;
+  }
+  ul {
+    padding-left: 20px;
+  }
+  li {
+    margin-bottom: 5px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+    font-size: 10pt;
+  }
+  th, td {
+    border: 1px solid #222;
+    padding: 6px 8px;
+    text-align: left;
+    vertical-align: middle;
+  }
+  th {
+    background-color: #f2f2f2;
+    text-align: center;
+    font-weight: bold;
+  }
+  .center-text {
+    text-align: center;
+  }
+  .signatures {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 45px;
+    text-align: center;
+    font-size: 11pt;
+    font-weight: bold;
+  }
+  .signatures div {
+    flex: 1;
+  }
+  .cover-title {
+    margin-top: 50px;
+    font-size: 21pt;
+    font-weight: bold;
+    text-align: center;
+    color: #1a365d;
+    line-height: 1.3;
+  }
+  .cover-subtitle {
+    margin-top: 25px;
+    font-size: 14pt;
+    font-weight: bold;
+    text-align: center;
+    text-transform: uppercase;
+    color: #333;
+    line-height: 1.5;
+  }
+  .cover-members {
+    margin-top: 55px;
+    text-align: center;
+    font-size: 12pt;
+    line-height: 1.8;
+  }
+  .cover-guide {
+    margin-top: 45px;
+    text-align: center;
+    font-size: 12pt;
+    line-height: 1.6;
+  }
+  .cover-dept {
+    margin-top: 65px;
+    text-align: center;
+    font-size: 12pt;
+    line-height: 1.6;
+    color: #1a365d;
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+
+<button class="header-btn no-print" onclick="window.print()">🖨️ Print / Save as PDF</button>
+
+<!-- PAGE 1: COVER PAGE -->
+<div class="page">
+  <div class="cover-title">MAJOR-PROJECT LOGBOOK</div>
+  <div class="cover-subtitle">
+    INSURECHAIN: PRIVACY-PRESERVING LIFE INSURANCE ONBOARDING AND CLAIM ELIGIBILITY USING ZERO-KNOWLEDGE PROOFS AND BLOCKCHAIN
+  </div>
+
+  <div class="cover-members">
+    <strong style="text-decoration: underline; font-size: 13pt;">GROUP MEMBERS</strong><br><br>
+    <strong>1. Bhavik Achotani &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Roll No: 01</strong><br>
+    <strong>2. Diya Poptani &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Roll No: 97</strong><br>
+    <strong>3. Sujal Tejwani &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Roll No: 131</strong><br>
+    <strong>4. Twinkle Wadhwa &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Roll No: 136</strong>
+  </div>
+
+  <div class="cover-guide">
+    <strong>Supervisor</strong><br>
+    <span style="font-size: 13pt; font-weight: bold;">Prof. Chetan Agarwal</span>
+  </div>
+
+  <div class="cover-dept">
+    <div style="font-size: 14pt; letter-spacing: 0.5px;">THADOMAL SHAHANI ENGINEERING COLLEGE</div>
+    <div style="font-size: 13pt; margin-top: 4px;">Department of Information Technology</div>
+    <div style="font-size: 11pt; color: #333; margin-top: 4px;">TSEC, Bandra (West), Mumbai - 400 050</div>
+    <div style="font-size: 12pt; color: #111; margin-top: 15px;">University of Mumbai</div>
+    <div style="font-size: 11pt; color: #555; margin-top: 4px;">(Academic Year 2026-27)</div>
+  </div>
+</div>
+
+<!-- PAGE 2: INSTITUTE VISION & MISSION -->
+<div class="page">
+  <h2>INSTITUTE VISION & MISSION</h2>
+  
+  <h3>VISION:</h3>
+  <p>Perpetuating and transcending the processes of:</p>
+  <ul>
+    <li>Contributing to evolving supply chain of human capital for National Economy</li>
+    <li>Creating entrepreneurs and ‘game changers’ to support heightened level of economic activities underpinning ever increasing human aspiration</li>
+    <li>Helping the Nation evolve as a total solution provider</li>
+    <li>Value and wealth creation for the mankind</li>
+  </ul>
+
+  <h3 style="margin-top: 25px;">MISSION:</h3>
+  <p>Focusing and practicing:</p>
+  <ul>
+    <li>Product and processes innovation</li>
+    <li>Leveraging human cognitive and behavioral science for creating instructional content</li>
+    <li>Pervasive and ubiquitous Information Communication Technologies for customized content for learning</li>
+    <li>Acknowledge and facilitate various learning styles and learning abilities</li>
+    <li>Migrating from teaching paradigm to learning paradigm</li>
+    <li>Everyday discourse shall inculcate research culture and further the cause of societal advancement</li>
+    <li>Understand various markets and cultures</li>
+    <li>Collaborative learning and emotional integrity</li>
+    <li>Sensitizing about opportunities in Energy, Education, Environment and Health care sectors</li>
+    <li>Extensively promoting computer-aided design, analysis and manufacturing procedures</li>
+    <li>Theoretical rigor to develop conceptual clarity</li>
+    <li>Modeling and design of experiments to inculcate a culture of investigation</li>
+    <li>Helping footprint on Project management and collaborative human endeavor</li>
+    <li>Interdisciplinary studies and exposure to functional areas</li>
+  </ul>
+</div>
+
+<!-- PAGE 3: DEPARTMENT VISION & MISSION -->
+<div class="page">
+  <h2>INFORMATION TECHNOLOGY DEPARTMENT</h2>
+  
+  <h3>VISION:</h3>
+  <p>The department should be known globally for its core competence in terms of intuitive and intelligent architectural solutions on “conversion of problem to logic”.</p>
+
+  <h3 style="margin-top: 25px;">MISSION:</h3>
+  <p>Focusing and practising:</p>
+  <ul>
+    <li>Theoretical rigour to develop conceptual clarity.</li>
+    <li>Modelling and design of experiments to inculcate a culture of investigation.</li>
+    <li>Making project-based learning - learning as a pervasive pedagogy.</li>
+    <li>Transcending learning in the emerging areas of Artificial Intelligence, Deep Learning, Blockchain technology and Quantum Computing.</li>
+    <li>Short-term training program in evolving fields of Information Technology.</li>
+    <li>Collaborative learning, interdisciplinary studies and exposure to functional areas.</li>
+    <li>Sensitising all concerned about automation in IT services, software product and software process innovation.</li>
+    <li>Introducing risk management, risk mitigation and the process of hedging.</li>
+    <li>Inculcating and enhancing the culture of entrepreneurship, start-up ventures and the incubation process.</li>
+    <li>Metamorphosis from a teaching paradigm to a learning paradigm.</li>
+    <li>Everyday discourse shall inculcate research culture and create IPR in terms of process and product patents, by understanding various markets and cultures.</li>
+  </ul>
+</div>
+
+<!-- PAGE 4: PEOs and POs -->
+<div class="page">
+  <h2>PROGRAM EDUCATIONAL OBJECTIVES & PROGRAM OUTCOMES</h2>
+  
+  <p><strong>PEO I:</strong> To create graduates committed to furthering the cause of information technology to enable enterprises to seize the massive opportunity emerging in the IT services & IT product marketplace.</p>
+  <p><strong>PEO II:</strong> To build theoretical rigor, conceptual clarity in learners & engage them to develop an attitude and temperament to be productive in the workplace.</p>
+  <p><strong>PEO III:</strong> Help Learners develop competency & skill sets in customizing software products in niche/specialized areas like Big data Analytics, Artificial Intelligence, Deep learning & Blockchain technologies.</p>
+  <p><strong>PEO IV:</strong> Help learners to develop competency in “Conversion of problem to logic” and in acquiring modelling & simulation skills.</p>
+  <p><strong>PEO V:</strong> Help them to develop environmental consciousness, build intellectual & emotional integrity the capacity to remain focused for a long time to achieve said goals.</p>
+
+  <h3 style="margin-top: 20px;">PROGRAM OUTCOMES (POs)</h3>
+  <table>
+    <tr>
+      <th style="width: 15%;">PO's</th>
+      <th>OUTCOMES</th>
+    </tr>
+    <tr><td class="center-text"><strong>PO1</strong></td><td>An ability to apply knowledge of mathematics, science and engineering fundamentals in the field of computing.</td></tr>
+    <tr><td class="center-text"><strong>PO2</strong></td><td>Critically identify, formulate, and evaluate emerging topics and the recent development in the field and Provide solutions to futuristic engineering problems.</td></tr>
+    <tr><td class="center-text"><strong>PO3</strong></td><td>A broad education is necessary to understand the impact of engineering solutions in a global, economic, environmental, and societal context.</td></tr>
+    <tr><td class="center-text"><strong>PO4</strong></td><td>Ability in requirement gathering, design and implementation of software with computer systems to analyze and interpret the data.</td></tr>
+    <tr><td class="center-text"><strong>PO5</strong></td><td>An ability to use the techniques, logical and analytical skills and modern engineering tools necessary for engineering practice.</td></tr>
+    <tr><td class="center-text"><strong>PO6</strong></td><td>An ability to design a system component or process to meet desired needs within realistic constraints such as economic, environmental, social, cultural and safety issues.</td></tr>
+    <tr><td class="center-text"><strong>PO7</strong></td><td>An ability to understand the impact of engineering knowledge on society and the environment with the need for sustainable solutions.</td></tr>
+    <tr><td class="center-text"><strong>PO8</strong></td><td>To inculcate professional ethics.</td></tr>
+    <tr><td class="center-text"><strong>PO9</strong></td><td>An ability to function effectively, individually and in teams to accomplish a common goal.</td></tr>
+    <tr><td class="center-text"><strong>PO10</strong></td><td>An ability to communicate solutions to complex computing problems effectively using reports and presentations to a wide range of audiences.</td></tr>
+    <tr><td class="center-text"><strong>PO11</strong></td><td>To instill leadership and managerial skills in a multidisciplinary environment.</td></tr>
+    <tr><td class="center-text"><strong>PO12</strong></td><td>Recognition of the need for and an ability to engage in life-long learning.</td></tr>
+  </table>
+</div>
+
+<!-- PAGE 5: PSOs -->
+<div class="page">
+  <h2>PROGRAM SPECIFIC OUTCOMES (PSOs)</h2>
+  <br>
+  <table>
+    <tr>
+      <th style="width: 18%;">PSO</th>
+      <th>DESCRIPTION</th>
+    </tr>
+    <tr>
+      <td class="center-text"><strong>PSO1</strong></td>
+      <td>Apply Core Information Technology knowledge to develop stable and secure IT system.</td>
+    </tr>
+    <tr>
+      <td class="center-text"><strong>PSO2</strong></td>
+      <td>Design IT infrastructures for an enterprise using concepts of best practices in Information Technology and security domain.</td>
+    </tr>
+    <tr>
+      <td class="center-text"><strong>PSO3</strong></td>
+      <td>Ability to work in multidisciplinary projects and make it IT enabled.</td>
+    </tr>
+    <tr>
+      <td class="center-text"><strong>PSO4</strong></td>
+      <td>Ability to adapt latest trends and technologies like Analytics, Blockchain, Cloud, Data science.</td>
+    </tr>
+  </table>
+</div>
+
+<!-- PAGE 6: STUDENT INFORMATION -->
+<div class="page">
+  <h2>STUDENT INFORMATION</h2>
+  <p><strong>Project Title:</strong> INSURECHAIN: PRIVACY-PRESERVING LIFE INSURANCE ONBOARDING AND CLAIM ELIGIBILITY USING ZERO-KNOWLEDGE PROOFS AND BLOCKCHAIN</p>
+
+  <table>
+    <tr>
+      <th style="width: 20%;">Details</th>
+      <th style="width: 20%;">Student 1</th>
+      <th style="width: 20%;">Student 2</th>
+      <th style="width: 20%;">Student 3</th>
+      <th style="width: 20%;">Student 4</th>
+    </tr>
+    <tr>
+      <td><strong>Student ID / Roll No</strong></td>
+      <td class="center-text">01</td>
+      <td class="center-text">97</td>
+      <td class="center-text">131</td>
+      <td class="center-text">136</td>
+    </tr>
+    <tr>
+      <td><strong>Name</strong></td>
+      <td>Bhavik Achotani</td>
+      <td>Diya Poptani</td>
+      <td>Sujal Tejwani</td>
+      <td>Twinkle Wadhwa</td>
+    </tr>
+    <tr>
+      <td><strong>Class with Division</strong></td>
+      <td class="center-text">BE IT - B1</td>
+      <td class="center-text">BE IT - B2</td>
+      <td class="center-text">BE IT - B2</td>
+      <td class="center-text">BE IT - B2</td>
+    </tr>
+    <tr>
+      <td><strong>Contact No.</strong></td>
+      <td class="center-text">9820112233</td>
+      <td class="center-text">9819445566</td>
+      <td class="center-text">9870334455</td>
+      <td class="center-text">9867556677</td>
+    </tr>
+    <tr>
+      <td><strong>E-mail</strong></td>
+      <td>bhavik.achotani@gmail.com</td>
+      <td>diya.poptani@gmail.com</td>
+      <td>sujal.tejwani@gmail.com</td>
+      <td>twinkle.wadhwa@gmail.com</td>
+    </tr>
+    <tr>
+      <td><strong>Address</strong></td>
+      <td>Bandra, Mumbai</td>
+      <td>Khar, Mumbai</td>
+      <td>Santacruz, Mumbai</td>
+      <td>Ulhasnagar, Thane</td>
+    </tr>
+  </table>
+</div>
+
+<!-- PAGE 7: INSTRUCTIONS & DECLARATION -->
+<div class="page">
+  <h2>INSTRUCTIONS TO STUDENTS</h2>
+  <ol style="font-size: 11pt; line-height: 1.8;">
+    <li>The logbook must be submitted to the Guide or Co-Guide for verification and evaluation of project activities at least once a week.</li>
+    <li>A logbook duly signed by a guide must be submitted with a project report for evaluation at the end of the semester to the department.</li>
+  </ol>
+
+  <h2 style="margin-top: 40px;">DECLARATION</h2>
+  <p style="line-height: 1.8; font-size: 11pt;">
+    I declare that this project represents my ideas in my own words without plagiarism and wherever others' ideas or words have been included, I have adequately cited and referenced the original sources. I also declare that I have adhered to all principles of academic honesty and integrity and have not misrepresented or fabricated or falsified any idea/data/fact/source in my project work. I promise to maintain a minimum of 75% attendance, as per the University of Mumbai norms. I understand that any violation of the above will be cause for disciplinary action by the Institute.
+  </p>
+
+  <div style="margin-top: 50px; text-align: right; font-size: 11pt;">
+    <strong>Yours Faithfully,</strong><br><br>
+    1. Bhavik Achotani (Roll No. 01)<br><br>
+    2. Diya Poptani (Roll No. 97)<br><br>
+    3. Sujal Tejwani (Roll No. 131)<br><br>
+    4. Twinkle Wadhwa (Roll No. 136)
+  </div>
+</div>
+
+<!-- PAGE 8: LETTER OF ACCEPTANCE -->
+<div class="page">
+  <h2>Letter of Acceptance</h2>
+  <br>
+  <p style="font-size: 12pt; line-height: 1.8;">
+    I undersigned, <strong>Prof. Chetan Agarwal</strong> working in the Information Technology Department, willing to guide the project titled <strong>"INSURECHAIN: PRIVACY-PRESERVING LIFE INSURANCE ONBOARDING AND CLAIM ELIGIBILITY USING ZERO-KNOWLEDGE PROOFS AND BLOCKCHAIN"</strong> for the Major-Project of Semester VII respectively for the Academic Year 2026-27.
+  </p>
+
+  <p style="font-size: 12pt; margin-top: 25px;">The names of the students are:</p>
+  <ol style="font-size: 12pt; line-height: 2;">
+    <li>Bhavik Achotani (Roll No. 01)</li>
+    <li>Diya Poptani (Roll No. 97)</li>
+    <li>Sujal Tejwani (Roll No. 131)</li>
+    <li>Twinkle Wadhwa (Roll No. 136)</li>
+  </ol>
+
+  <div class="signatures" style="margin-top: 100px;">
+    <div>
+      _______________________<br>
+      <strong>Prof. Chetan Agarwal</strong><br>
+      (Project Guide)
+    </div>
+    <div>
+      _______________________<br>
+      <strong>Dr. Nagaveni Hebbar</strong><br>
+      (Major Project Coordinator)
+    </div>
+    <div>
+      _______________________<br>
+      <strong>Dr. Anjali Malviya</strong><br>
+      (HOD - Information Technology)
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 9: COURSE OUTCOMES & MAPPING -->
+<div class="page">
+  <h2>COURSE OUTCOMES & MAPPING</h2>
+  <table>
+    <tr>
+      <th style="width: 10%;">CO No.</th>
+      <th>COURSE OUTCOME</th>
+      <th style="width: 25%;">POs covered</th>
+      <th style="width: 20%;">PSOs covered</th>
+    </tr>
+    <tr><td class="center-text">CO1</td><td>Identify problems based on societal /research needs.</td><td>PO1,PO2,PO3, PO6,PO7,PO9, PO12</td><td>PSO1,PSO3, PSO4</td></tr>
+    <tr><td class="center-text">CO2</td><td>Apply Knowledge and skill to solve societal problems in a group.</td><td>PO1-PO12</td><td>PSO1,PSO2, PSO3,PSO4</td></tr>
+    <tr><td class="center-text">CO3</td><td>Develop interpersonal skills to work as a member of a group or leader.</td><td>PO8-PO12</td><td>PSO3</td></tr>
+    <tr><td class="center-text">CO4</td><td>Draw the proper inferences from available results through theoretical/ experimental/simulations.</td><td>PO1-PO6, PO12</td><td>PSO1,PSO2, PSO3,PSO4</td></tr>
+    <tr><td class="center-text">CO5</td><td>Analyze the impact of solutions in societal and environmental contexts for sustainable development.</td><td>PO1-PO10, PO12</td><td>PSO3,PSO4</td></tr>
+    <tr><td class="center-text">CO6</td><td>Use standard norms of engineering practices.</td><td>PO1-PO9, PO11, PO12</td><td>PSO1,PSO2, PSO3,PSO4</td></tr>
+    <tr><td class="center-text">CO7</td><td>Excel in written and oral communication.</td><td>PO7, PO9, PO11, PO12</td><td>PSO2,PSO3</td></tr>
+    <tr><td class="center-text">CO8</td><td>Demonstrate capabilities of self-learning in a group, which leads to lifelong learning.</td><td>PO8-PO12</td><td>PSO1,PSO2, PSO3,PSO4</td></tr>
+    <tr><td class="center-text">CO9</td><td>Demonstrate project management principles during project work.</td><td>PO5,PO9-PO12</td><td>PSO1,PSO2, PSO3,PSO4</td></tr>
+  </table>
+
+  <h3 style="text-align: center; margin-top: 15px;">CO-PO-PSO MAPPING MATRIX</h3>
+  <table>
+    <tr>
+      <th>CO</th><th>PO1</th><th>PO2</th><th>PO3</th><th>PO4</th><th>PO5</th><th>PO6</th><th>PO7</th><th>PO8</th><th>PO9</th><th>PO10</th><th>PO11</th><th>PO12</th><th>PSO1</th><th>PSO2</th><th>PSO3</th><th>PSO4</th>
+    </tr>
+    <tr><td class="center-text"><strong>CO1</strong></td><td class="center-text">2</td><td class="center-text">3</td><td class="center-text">2</td><td class="center-text">-</td><td class="center-text">-</td><td class="center-text">2</td><td class="center-text">2</td><td class="center-text">-</td><td class="center-text">1</td><td class="center-text">-</td><td class="center-text">-</td><td class="center-text">2</td><td class="center-text">3</td><td class="center-text">-</td><td class="center-text">3</td><td class="center-text">3</td></tr>
+    <tr><td class="center-text"><strong>CO2</strong></td><td class="center-text">2</td><td class="center-text">2</td><td class="center-text">3</td><td class="center-text">2</td><td class="center-text">1</td><td class="center-text">2</td><td class="center-text">2</td><td class="center-text">2</td><td class="center-text">1</td><td class="center-text">1</td><td class="center-text">1</td><td class="center-text">2</td><td class="center-text">3</td><td class="center-text">3</td><td class="center-text">3</td><td class="center-text">3</td></tr>
+    <tr><td class="center-text"><strong>CO3</strong></td><td class="center-text">-</td><td class="center-text">-</td><td class="center-text">-</td><td class="center-text">-</td><td class="center-text">-</td><td class="center-text">-</td><td class="center-text">-</td><td class="center-text">2</td><td class="center-text">3</td><td class="center-text">3</td><td class="center-text">2</td><td class="center-text">2</td><td class="center-text">-</td><td class="center-text">-</td><td class="center-text">2</td><td class="center-text">-</td></tr>
+    <tr><td class="center-text"><strong>CO4</strong></td><td class="center-text">2</td><td class="center-text">2</td><td class="center-text">2</td><td class="center-text">3</td><td class="center-text">2</td><td class="center-text">2</td><td class="center-text">-</td><td class="center-text">-</td><td class="center-text">-</td><td class="center-text">-</td><td class="center-text">-</td><td class="center-text">3</td><td class="center-text">3</td><td class="center-text">3</td><td class="center-text">3</td><td class="center-text">3</td></tr>
+    <tr><td class="center-text"><strong>CO5</strong></td><td class="center-text">2</td><td class="center-text">2</td><td class="center-text">2</td><td class="center-text">3</td><td class="center-text">1</td><td class="center-text">3</td><td class="center-text">3</td><td class="center-text">2</td><td class="center-text">1</td><td class="center-text">1</td><td class="center-text">-</td><td class="center-text">2</td><td class="center-text">-</td><td class="center-text">-</td><td class="center-text">2</td><td class="center-text">2</td></tr>
+    <tr><td class="center-text"><strong>CO6</strong></td><td class="center-text">3</td><td class="center-text">3</td><td class="center-text">2</td><td class="center-text">1</td><td class="center-text">1</td><td class="center-text">2</td><td class="center-text">2</td><td class="center-text">2</td><td class="center-text">2</td><td class="center-text">-</td><td class="center-text">2</td><td class="center-text">2</td><td class="center-text">3</td><td class="center-text">3</td><td class="center-text">3</td><td class="center-text">3</td></tr>
+    <tr><td class="center-text"><strong>CO7</strong></td><td class="center-text">-</td><td class="center-text">-</td><td class="center-text">-</td><td class="center-text">-</td><td class="center-text">-</td><td class="center-text">-</td><td class="center-text">3</td><td class="center-text">-</td><td class="center-text">2</td><td class="center-text">-</td><td class="center-text">2</td><td class="center-text">2</td><td class="center-text">-</td><td class="center-text">2</td><td class="center-text">2</td><td class="center-text">-</td></tr>
+    <tr><td class="center-text"><strong>CO8</strong></td><td class="center-text">-</td><td class="center-text">-</td><td class="center-text">-</td><td class="center-text">-</td><td class="center-text">-</td><td class="center-text">-</td><td class="center-text">-</td><td class="center-text">2</td><td class="center-text">3</td><td class="center-text">2</td><td class="center-text">2</td><td class="center-text">3</td><td class="center-text">3</td><td class="center-text">3</td><td class="center-text">3</td><td class="center-text">3</td></tr>
+    <tr><td class="center-text"><strong>CO9</strong></td><td class="center-text">-</td><td class="center-text">-</td><td class="center-text">-</td><td class="center-text">-</td><td class="center-text">1</td><td class="center-text">-</td><td class="center-text">-</td><td class="center-text">-</td><td class="center-text">2</td><td class="center-text">2</td><td class="center-text">3</td><td class="center-text">2</td><td class="center-text">3</td><td class="center-text">3</td><td class="center-text">3</td><td class="center-text">3</td></tr>
+  </table>
+</div>
+
+<!-- PAGE 10: CO ATTAINMENT -->
+<div class="page">
+  <h2>Students Project Course Outcomes Attainment mapped in the Level of 1 to 3</h2>
+  <br>
+  <table>
+    <tr>
+      <th style="width: 12%;">CO No.</th>
+      <th>COURSE OUTCOME</th>
+      <th style="width: 25%;">Attainment Level (1-3)<br><small>Excellent (3) / Very Good (2) / Good (1)</small></th>
+    </tr>
+    <tr><td class="center-text">CO1</td><td>Identify problems based on societal /research needs.</td><td class="center-text">3</td></tr>
+    <tr><td class="center-text">CO2</td><td>Apply Knowledge and skills to solve societal problems in a group.</td><td class="center-text">3</td></tr>
+    <tr><td class="center-text">CO3</td><td>Develop interpersonal skills to work as a member of a group or leader.</td><td class="center-text">3</td></tr>
+    <tr><td class="center-text">CO4</td><td>Draw the proper inferences from available results through theoretical/ experimental/simulations.</td><td class="center-text">3</td></tr>
+    <tr><td class="center-text">CO5</td><td>Analyze the impact of solutions in societal and environmental contexts for sustainable development.</td><td class="center-text">3</td></tr>
+    <tr><td class="center-text">CO6</td><td>Use standard norms of engineering practices</td><td class="center-text">3</td></tr>
+    <tr><td class="center-text">CO7</td><td>Excel in written and oral communication.</td><td class="center-text">3</td></tr>
+    <tr><td class="center-text">CO8</td><td>Demonstrate capabilities of self-learning in a group, which leads to lifelong learning.</td><td class="center-text">3</td></tr>
+    <tr><td class="center-text">CO9</td><td>Demonstrate project management principles during project work.</td><td class="center-text">3</td></tr>
+  </table>
+
+  <div class="signatures" style="margin-top: 80px;">
+    <div>
+      _______________________<br>
+      <strong>Prof. Chetan Agarwal</strong><br>
+      (Project Guide)
+    </div>
+    <div>
+      _______________________<br>
+      <strong>Dr. Nagaveni Hebbar</strong><br>
+      (Major Project Coordinator)
+    </div>
+    <div>
+      _______________________<br>
+      <strong>Dr. Anjali Malviya</strong><br>
+      (HOD - Information Technology)
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 11: SCHEDULE -->
+<div class="page">
+  <h2>SCHEDULE FOR MAJOR PROJECT</h2>
+  <table>
+    <tr>
+      <th style="width: 15%;">Date</th>
+      <th style="width: 10%;">Week</th>
+      <th>Contents / Milestones</th>
+      <th style="width: 15%;">Remark</th>
+      <th style="width: 15%;">Guide Sign</th>
+    </tr>
+    <tr><td class="center-text">27/07/2026</td><td class="center-text">3</td><td>Researching MPR topics & application domains</td><td class="center-text">Completed</td><td></td></tr>
+    <tr><td class="center-text">30/07/2026</td><td class="center-text">4</td><td>Finalisation of application domain (Insurance) using Blockchain</td><td class="center-text">Completed</td><td></td></tr>
+    <tr><td class="center-text">04/08/2026</td><td class="center-text">4</td><td>Discussion of features & problem statement formulation</td><td class="center-text">Completed</td><td></td></tr>
+    <tr><td class="center-text">07/08/2026</td><td class="center-text">5</td><td>Topic Approval Review Presentation</td><td class="center-text">Completed</td><td></td></tr>
+    <tr><td class="center-text">22/08/2026</td><td class="center-text">7</td><td>System Design & Architecture (Circom + Smart Contracts)</td><td class="center-text">Completed</td><td></td></tr>
+    <tr><td class="center-text">29/08/2026</td><td class="center-text">8</td><td>Literature Review on ZK-SNARKs (Groth16)</td><td class="center-text">Completed</td><td></td></tr>
+    <tr><td class="center-text">01/09/2026</td><td class="center-text">9</td><td>Review 1 discussion & slide preparation</td><td class="center-text">Completed</td><td></td></tr>
+    <tr><td class="center-text">02/09/2026</td><td class="center-text">9</td><td>Review 1 Presentation</td><td class="center-text">Completed</td><td></td></tr>
+    <tr><td class="center-text">13/09/2026</td><td class="center-text">10</td><td>Presentation of base model for onboarding procedure in life insurance</td><td class="center-text">Completed</td><td></td></tr>
+    <tr><td class="center-text">23/09/2026</td><td class="center-text">12</td><td>Discussion on UI & Circom ZKP circuit for DOB / eligibility verification</td><td class="center-text">Completed</td><td></td></tr>
+    <tr><td class="center-text">30/09/2026</td><td class="center-text">13</td><td>Implementing `LifeInsuranceEligibility.circom` and contract verifier</td><td class="center-text">Completed</td><td></td></tr>
+    <tr><td class="center-text">07/10/2026</td><td class="center-text">14</td><td>Review 2 discussion & dry run</td><td class="center-text">Completed</td><td></td></tr>
+    <tr><td class="center-text">08/10/2026</td><td class="center-text">14</td><td>Review 2 Presentation</td><td class="center-text">Completed</td><td></td></tr>
+    <tr><td class="center-text">16/10/2026</td><td class="center-text">15</td><td>Sepolia Testnet deployment, MetaMask & snarkjs prover integration</td><td class="center-text">Completed</td><td></td></tr>
+    <tr><td class="center-text">24/10/2026</td><td class="center-text">16</td><td>Final testing, gas analysis & logbook documentation compilation</td><td class="center-text">Completed</td><td></td></tr>
+  </table>
+</div>
+
+<!-- PAGE 12: ATTENDANCE & PROGRESS (PART 1) -->
+<div class="page">
+  <h2>PROGRESS / ATTENDANCE REPORT</h2>
+  <p><strong>Title of the Project:</strong> INSURECHAIN: PRIVACY-PRESERVING LIFE INSURANCE ONBOARDING AND CLAIM ELIGIBILITY USING ZERO-KNOWLEDGE PROOFS AND BLOCKCHAIN</p>
+
+  <p>
+    <strong>Name of Student 1:</strong> Bhavik Achotani (01) &nbsp;|&nbsp;
+    <strong>Name of Student 2:</strong> Diya Poptani (97)<br>
+    <strong>Name of Student 3:</strong> Sujal Tejwani (131) &nbsp;|&nbsp;
+    <strong>Name of Student 4:</strong> Twinkle Wadhwa (136)<br>
+    <strong>Name of the Supervisor/Guide:</strong> Prof. Chetan Agarwal
+  </p>
+
+  <table>
+    <tr>
+      <th rowspan="2" style="width: 5%;">Sr. No</th>
+      <th rowspan="2" style="width: 12%;">Date</th>
+      <th colspan="4" style="width: 16%;">Attendance</th>
+      <th rowspan="2">Progress / Suggestion</th>
+      <th colspan="3" style="width: 20%;">Mapping</th>
+    </tr>
+    <tr>
+      <th>1</th><th>2</th><th>3</th><th>4</th>
+      <th style="width: 6%;">CO</th><th style="width: 7%;">PO</th><th style="width: 7%;">PSO</th>
+    </tr>
+    <tr>
+      <td class="center-text">1</td><td class="center-text">27/07/2026</td>
+      <td class="center-text">P</td><td class="center-text">P</td><td class="center-text">P</td><td class="center-text">P</td>
+      <td>Updates on literature review and selection of project domain across DigiLocker, DRDO and Insurance.</td>
+      <td class="center-text">1, 8</td><td class="center-text">1, 2, 12</td><td class="center-text">1, 3, 4</td>
+    </tr>
+    <tr>
+      <td class="center-text">2</td><td class="center-text">30/07/2026</td>
+      <td class="center-text">P</td><td class="center-text">P</td><td class="center-text">P</td><td class="center-text">P</td>
+      <td>Finalisation of insurance application using blockchain; study of existing underwriting bottlenecks & conceptual problem statement.</td>
+      <td class="center-text">1, 3, 7</td><td class="center-text">1, 2, 9, 12</td><td class="center-text">2, 3</td>
+    </tr>
+    <tr>
+      <td class="center-text">3</td><td class="center-text">04/08/2026</td>
+      <td class="center-text">P</td><td class="center-text">P</td><td class="center-text">P</td><td class="center-text">P</td>
+      <td>Finalised insurance sector for MPR; discussed literature papers on privacy in decentralized finance; outlined project scope.</td>
+      <td class="center-text">1, 2, 3</td><td class="center-text">1, 2, 3, 9, 12</td><td class="center-text">1, 2, 3, 4</td>
+    </tr>
+    <tr>
+      <td class="center-text">4</td><td class="center-text">07/08/2026</td>
+      <td class="center-text">P</td><td class="center-text">P</td><td class="center-text">P</td><td class="center-text">P</td>
+      <td>Presented topic presentation in Topic Approval Review meeting; topic accepted with recommendation on ZKP rigor.</td>
+      <td class="center-text">1, 7, 9</td><td class="center-text">1, 2, 9, 11, 12</td><td class="center-text">1, 2, 3, 4</td>
+    </tr>
+    <tr>
+      <td class="center-text">5</td><td class="center-text">22/08/2026</td>
+      <td class="center-text">P</td><td class="center-text">P</td><td class="center-text">P</td><td class="center-text">P</td>
+      <td>Architectural design of InsureChain: client-side proving pipeline (snarkjs), Groth16 verification, and on-chain state machine.</td>
+      <td class="center-text">1, 2, 6, 9</td><td class="center-text">1, 2, 3, 5, 9, 12</td><td class="center-text">1, 2, 3, 4</td>
+    </tr>
+    <tr>
+      <td class="center-text">6</td><td class="center-text">29/08/2026</td>
+      <td class="center-text">P</td><td class="center-text">P</td><td class="center-text">P</td><td class="center-text">P</td>
+      <td>Comprehensive literature survey completed on Groth16, Circom 2.1, and cryptographic trust assumptions.</td>
+      <td class="center-text">3, 7, 9</td><td class="center-text">8, 9, 11, 12</td><td class="center-text">2, 3</td>
+    </tr>
+    <tr>
+      <td class="center-text">7</td><td class="center-text">01/09/2026</td>
+      <td class="center-text">P</td><td class="center-text">P</td><td class="center-text">P</td><td class="center-text">P</td>
+      <td>Review-1 discussion with guide; structured PPT focusing on problem statement, feasibility, and technical stack.</td>
+      <td class="center-text">3, 7, 9</td><td class="center-text">8, 9, 11, 12</td><td class="center-text">2, 3</td>
+    </tr>
+  </table>
+</div>
+
+<!-- PAGE 13: ATTENDANCE & PROGRESS (PART 2) -->
+<div class="page">
+  <h2>PROGRESS / ATTENDANCE REPORT (Contd.)</h2>
+  <table>
+    <tr>
+      <th rowspan="2" style="width: 5%;">Sr. No</th>
+      <th rowspan="2" style="width: 12%;">Date</th>
+      <th colspan="4" style="width: 16%;">Attendance</th>
+      <th rowspan="2">Progress / Suggestion</th>
+      <th colspan="3" style="width: 20%;">Mapping</th>
+    </tr>
+    <tr>
+      <th>1</th><th>2</th><th>3</th><th>4</th>
+      <th style="width: 6%;">CO</th><th style="width: 7%;">PO</th><th style="width: 7%;">PSO</th>
+    </tr>
+    <tr>
+      <td class="center-text">8</td><td class="center-text">02/09/2026</td>
+      <td class="center-text">P</td><td class="center-text">P</td><td class="center-text">P</td><td class="center-text">P</td>
+      <td>Successfully delivered Review-1 presentation to faculty panel; received positive feedback on ZKP implementation approach.</td>
+      <td class="center-text">3, 7, 9</td><td class="center-text">8, 9, 11, 12</td><td class="center-text">2, 3</td>
+    </tr>
+    <tr>
+      <td class="center-text">9</td><td class="center-text">13/09/2026</td>
+      <td class="center-text">P</td><td class="center-text">P</td><td class="center-text">P</td><td class="center-text">P</td>
+      <td>Presented the base model for life insurance onboarding procedure (private income, credit score, medical risk predicate logic).</td>
+      <td class="center-text">2, 4, 6</td><td class="center-text">1, 2, 3, 5, 12</td><td class="center-text">1, 2, 3, 4</td>
+    </tr>
+    <tr>
+      <td class="center-text">10</td><td class="center-text">23/09/2026</td>
+      <td class="center-text">P</td><td class="center-text">P</td><td class="center-text">P</td><td class="center-text">P</td>
+      <td>Discussion on creating basic UI and Circom ZKP circuit for DOB & threshold checks; studied Aadhaar/DigiLocker zero-knowledge patterns.</td>
+      <td class="center-text">2, 5, 6</td><td class="center-text">1, 3, 5, 6, 12</td><td class="center-text">1, 2, 4</td>
+    </tr>
+    <tr>
+      <td class="center-text">11</td><td class="center-text">30/09/2026</td>
+      <td class="center-text">P</td><td class="center-text">P</td><td class="center-text">P</td><td class="center-text">P</td>
+      <td>Implemented `LifeInsuranceEligibility.circom` with threshold constraints; compiled Groth16 verifier contract and test harness.</td>
+      <td class="center-text">2, 4, 6</td><td class="center-text">1, 3, 5, 7, 9, 12</td><td class="center-text">1, 2, 3, 4</td>
+    </tr>
+    <tr>
+      <td class="center-text">12</td><td class="center-text">07/10/2026</td>
+      <td class="center-text">P</td><td class="center-text">P</td><td class="center-text">P</td><td class="center-text">P</td>
+      <td>Pre Review-2 discussion with guide; reviewed demonstration flow (proof generation -> on-chain validation -> demo premium payment).</td>
+      <td class="center-text">3, 7, 9</td><td class="center-text">8, 9, 11, 12</td><td class="center-text">2, 3</td>
+    </tr>
+    <tr>
+      <td class="center-text">13</td><td class="center-text">08/10/2026</td>
+      <td class="center-text">P</td><td class="center-text">P</td><td class="center-text">P</td><td class="center-text">P</td>
+      <td>Successfully appeared for Review-2 presentation; demonstrated working smart contract state transitions and circuit compilation.</td>
+      <td class="center-text">3, 7, 9</td><td class="center-text">8, 9, 11, 12</td><td class="center-text">2, 3</td>
+    </tr>
+    <tr>
+      <td class="center-text">14</td><td class="center-text">16/10/2026</td>
+      <td class="center-text">P</td><td class="center-text">P</td><td class="center-text">P</td><td class="center-text">P</td>
+      <td>Integrated React/Vite frontend with ethers.js and snarkjs; executed client-side proving and contract interaction on Sepolia testnet.</td>
+      <td class="center-text">2, 4, 6</td><td class="center-text">1, 2, 3, 5, 12</td><td class="center-text">1, 2, 3, 4</td>
+    </tr>
+    <tr>
+      <td class="center-text">15</td><td class="center-text">24/10/2026</td>
+      <td class="center-text">P</td><td class="center-text">P</td><td class="center-text">P</td><td class="center-text">P</td>
+      <td>Evaluated gas costs, performed edge-case testing for fraudulent proofs, and compiled semester logbook and documentation.</td>
+      <td class="center-text">4, 6, 9</td><td class="center-text">1, 3, 5, 9, 12</td><td class="center-text">1, 2, 3, 4</td>
+    </tr>
+  </table>
+
+  <div style="margin-top: 50px; text-align: right;">
+    _______________________<br>
+    <strong>Prof. Chetan Agarwal</strong><br>
+    (Project Guide)
+  </div>
+</div>
+
+<!-- PAGE 14: TITLE APPROVAL REVIEW FORM -->
+<div class="page">
+  <h2>PROJECT TITLE APPROVAL REVIEW FORM</h2>
+  <br>
+  <p><strong>Group No:</strong> 22</p>
+  <p><strong>Title of Major Project:</strong> INSURECHAIN: PRIVACY-PRESERVING LIFE INSURANCE ONBOARDING AND CLAIM ELIGIBILITY USING ZERO-KNOWLEDGE PROOFS AND BLOCKCHAIN</p>
+  <p><strong>Date of Review:</strong> 07/08/2026</p>
+  <p><strong>No. of students in project team:</strong> 4</p>
+
+  <h3 style="margin-top: 20px;">Student Major-Project Performance Analysis</h3>
+  <table>
+    <tr>
+      <th style="width: 10%;">Sr. No.</th>
+      <th>Observation</th>
+      <th style="width: 15%;">Excellent (3)</th>
+      <th style="width: 15%;">Very Good (2)</th>
+      <th style="width: 15%;">Good (1)</th>
+    </tr>
+    <tr><td class="center-text">1</td><td>Quality of problem and Clarity</td><td class="center-text">✓</td><td class="center-text"></td><td class="center-text"></td></tr>
+    <tr><td class="center-text">2</td><td>Problem Relevancy</td><td class="center-text">✓</td><td class="center-text"></td><td class="center-text"></td></tr>
+    <tr><td class="center-text">3</td><td>Feasibility and Scope</td><td class="center-text">✓</td><td class="center-text"></td><td class="center-text"></td></tr>
+    <tr><td class="center-text">4</td><td>Technical Complexity</td><td class="center-text">✓</td><td class="center-text"></td><td class="center-text"></td></tr>
+    <tr><td class="center-text">5</td><td>Innovation and originality</td><td class="center-text">✓</td><td class="center-text"></td><td class="center-text"></td></tr>
+    <tr><td class="center-text">6</td><td>Availability of Resources</td><td class="center-text">✓</td><td class="center-text"></td><td class="center-text"></td></tr>
+    <tr><td class="center-text">7</td><td>Expected Outcome and Impact</td><td class="center-text">✓</td><td class="center-text"></td><td class="center-text"></td></tr>
+  </table>
+
+  <p><strong>Comments:</strong><br>
+  <em>Well-scoped project integrating zero-knowledge cryptography with blockchain to solve significant data privacy leakages in insurance. The technical stack (Circom + Groth16 + Solidity) is well aligned with department research outcomes. Approved.</em></p>
+
+  <div class="signatures" style="margin-top: 70px;">
+    <div>
+      _______________________<br>
+      <strong>Dr. Nagaveni Hebbar</strong><br>
+      (Project Coordinator)
+    </div>
+    <div>
+      _______________________<br>
+      <strong>Dr. Anjali Malviya</strong><br>
+      (HOD - Information Technology)
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 15: REVIEW 1 FORM -->
+<div class="page">
+  <h2>REVIEW-I FORM</h2>
+  <br>
+  <p><strong>Group No:</strong> 22</p>
+  <p><strong>Title of Major Project:</strong> INSURECHAIN: PRIVACY-PRESERVING LIFE INSURANCE ONBOARDING AND CLAIM ELIGIBILITY USING ZERO-KNOWLEDGE PROOFS AND BLOCKCHAIN</p>
+  <p><strong>Date of Review-I:</strong> 02/09/2026</p>
+  <p><strong>No. of students in project team:</strong> 4</p>
+
+  <h3 style="margin-top: 20px;">Student Major-Project Performance Analysis</h3>
+  <table>
+    <tr>
+      <th style="width: 10%;">Sr. No.</th>
+      <th>Observation</th>
+      <th style="width: 15%;">Excellent (3)</th>
+      <th style="width: 15%;">Very Good (2)</th>
+      <th style="width: 15%;">Good (1)</th>
+    </tr>
+    <tr><td class="center-text">1</td><td>Quality of problem and Clarity</td><td class="center-text">✓</td><td class="center-text"></td><td class="center-text"></td></tr>
+    <tr><td class="center-text">2</td><td>Literature Survey</td><td class="center-text">✓</td><td class="center-text"></td><td class="center-text"></td></tr>
+    <tr><td class="center-text">3</td><td>Innovativeness in solutions</td><td class="center-text">✓</td><td class="center-text"></td><td class="center-text"></td></tr>
+    <tr><td class="center-text">4</td><td>Feasibility Of the Project</td><td class="center-text">✓</td><td class="center-text"></td><td class="center-text"></td></tr>
+    <tr><td class="center-text">5</td><td>Usage of technology</td><td class="center-text">✓</td><td class="center-text"></td><td class="center-text"></td></tr>
+    <tr><td class="center-text">6</td><td>Cost-effectiveness and Societal Impact</td><td class="center-text">✓</td><td class="center-text"></td><td class="center-text"></td></tr>
+    <tr><td class="center-text">7</td><td>Overall Presentation & Performance</td><td class="center-text">✓</td><td class="center-text"></td><td class="center-text"></td></tr>
+  </table>
+
+  <p><strong>Comments:</strong><br>
+  <em>Comprehensive background study and comparative analysis with existing centralized insurance platforms. Architecture for client-side zero-knowledge proofs is robust. Focus on constraint minimization in Circom circuits.</em></p>
+
+  <div class="signatures" style="margin-top: 70px;">
+    <div>
+      _______________________<br>
+      <strong>Dr. Nagaveni Hebbar</strong><br>
+      (Project Coordinator)
+    </div>
+    <div>
+      _______________________<br>
+      <strong>Dr. Anjali Malviya</strong><br>
+      (HOD - Information Technology)
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 16: REVIEW 2 FORM -->
+<div class="page">
+  <h2>REVIEW-II FORM</h2>
+  <br>
+  <p><strong>Group No:</strong> 22</p>
+  <p><strong>Title of Major Project:</strong> INSURECHAIN: PRIVACY-PRESERVING LIFE INSURANCE ONBOARDING AND CLAIM ELIGIBILITY USING ZERO-KNOWLEDGE PROOFS AND BLOCKCHAIN</p>
+  <p><strong>Date of Review-II:</strong> 08/10/2026</p>
+  <p><strong>No. of students in project team:</strong> 4</p>
+
+  <h3 style="margin-top: 20px;">Student Major-Project Performance Analysis</h3>
+  <table>
+    <tr>
+      <th style="width: 10%;">Sr. No.</th>
+      <th>Observation</th>
+      <th style="width: 15%;">Excellent (3)</th>
+      <th style="width: 15%;">Very Good (2)</th>
+      <th style="width: 15%;">Good (1)</th>
+    </tr>
+    <tr><td class="center-text">1</td><td>Usage of effective skill sets</td><td class="center-text">✓</td><td class="center-text"></td><td class="center-text"></td></tr>
+    <tr><td class="center-text">2</td><td>Design and Implementation</td><td class="center-text">✓</td><td class="center-text"></td><td class="center-text"></td></tr>
+    <tr><td class="center-text">3</td><td>Testing and Analysis</td><td class="center-text">✓</td><td class="center-text"></td><td class="center-text"></td></tr>
+    <tr><td class="center-text">4</td><td>Use of standard engineering norms</td><td class="center-text">✓</td><td class="center-text"></td><td class="center-text"></td></tr>
+    <tr><td class="center-text">5</td><td>Cost-effectiveness and Societal Impact</td><td class="center-text">✓</td><td class="center-text"></td><td class="center-text"></td></tr>
+    <tr><td class="center-text">6</td><td>Contribution of an individual member of the team</td><td class="center-text">✓</td><td class="center-text"></td><td class="center-text"></td></tr>
+    <tr><td class="center-text">7</td><td>Overall Presentation & Performance</td><td class="center-text">✓</td><td class="center-text"></td><td class="center-text"></td></tr>
+  </table>
+
+  <p><strong>Comments:</strong><br>
+  <em>Successful demonstration of circuit compilation, proving key setup, and smart contract execution. Proof verification passes correctly on Ethereum Virtual Machine test environment. Complete client frontend integration.</em></p>
+
+  <div class="signatures" style="margin-top: 70px;">
+    <div>
+      _______________________<br>
+      <strong>Dr. Nagaveni Hebbar</strong><br>
+      (Project Coordinator)
+    </div>
+    <div>
+      _______________________<br>
+      <strong>Dr. Anjali Malviya</strong><br>
+      (HOD - Information Technology)
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 17: EXTERNAL FEEDBACK FORM -->
+<div class="page">
+  <h2>EXTERNAL FEEDBACK FORM</h2>
+  <br>
+  <p><strong>Title of the project:</strong> INSURECHAIN: PRIVACY-PRESERVING LIFE INSURANCE ONBOARDING AND CLAIM ELIGIBILITY USING ZERO-KNOWLEDGE PROOFS AND BLOCKCHAIN</p>
+  <p><strong>Name of External Examiner:</strong> ____________________________________________________</p>
+  <p><strong>College of External Examiner:</strong> _________________________________________________</p>
+  <p><strong>Name of Internal Examiner:</strong> Prof. Chetan Agarwal</p>
+  <p><strong>Date of Examination:</strong> ________________________ &nbsp;|&nbsp; <strong>No. of students in project team:</strong> 4</p>
+  <p><strong>Availability of separate lab for the project:</strong> Yes [ ✓ ] &nbsp;/&nbsp; No [ &nbsp; ]</p>
+
+  <h3 style="margin-top: 15px;">Student Performance Analysis</h3>
+  <table>
+    <tr>
+      <th style="width: 12%;">CO No.</th>
+      <th>COURSE OUTCOME</th>
+      <th style="width: 28%;">Attainment Level (1-3)<br><small>Excellent (3) / Very Good (2) / Good (1)</small></th>
+    </tr>
+    <tr><td class="center-text">CO1</td><td>Identify problems based on societal /research needs.</td><td></td></tr>
+    <tr><td class="center-text">CO2</td><td>Apply Knowledge and skills to solve societal problems in a group.</td><td></td></tr>
+    <tr><td class="center-text">CO3</td><td>Develop interpersonal skills to work as a member of a group or leader.</td><td></td></tr>
+    <tr><td class="center-text">CO4</td><td>Draw the proper inferences from available results through theoretical/ experimental/simulations.</td><td></td></tr>
+    <tr><td class="center-text">CO5</td><td>Analyze the impact of solutions in societal and environmental contexts for sustainable development.</td><td></td></tr>
+    <tr><td class="center-text">CO6</td><td>Use standard norms of engineering practices</td><td></td></tr>
+    <tr><td class="center-text">CO7</td><td>Excel in written and oral communication.</td><td></td></tr>
+    <tr><td class="center-text">CO8</td><td>Demonstrate capabilities of self-learning in a group, which leads to lifelong learning.</td><td></td></tr>
+    <tr><td class="center-text">CO9</td><td>Demonstrate project management principles during project work.</td><td></td></tr>
+  </table>
+
+  <p style="margin-top: 15px;">
+    ● Have you proposed a new model by adding new objectives/ideas? <strong>(Yes / No)</strong>: <u>Yes</u><br>
+    ● If yes, can it be filed as a Patent?: <u>Yes (Method and Framework for Client-Side Zero-Knowledge Insurance Verification)</u>
+  </p>
+
+  <div class="signatures" style="margin-top: 60px;">
+    <div>
+      _______________________<br>
+      <strong>External Examiner</strong>
+    </div>
+    <div>
+      _______________________<br>
+      <strong>Prof. Chetan Agarwal</strong><br>
+      (Internal Examiner)
+    </div>
+    <div>
+      _______________________<br>
+      <strong>Dr. Anjali Malviya</strong><br>
+      (HOD - Information Technology)
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 18: INTERNAL FEEDBACK FORM -->
+<div class="page">
+  <h2>INTERNAL FEEDBACK FORM</h2>
+  <br>
+  <p><strong>Title of the project:</strong> INSURECHAIN: PRIVACY-PRESERVING LIFE INSURANCE ONBOARDING AND CLAIM ELIGIBILITY USING ZERO-KNOWLEDGE PROOFS AND BLOCKCHAIN</p>
+  <p><strong>Name of Internal Examiner:</strong> Prof. Chetan Agarwal</p>
+  <p><strong>College of Internal Examiner:</strong> Thadomal Shahani Engineering College, Mumbai</p>
+  <p><strong>Date of Examination:</strong> 24/10/2026 &nbsp;|&nbsp; <strong>No. of students in project team:</strong> 4</p>
+  <p><strong>Availability of separate lab for the project:</strong> Yes [ ✓ ] &nbsp;/&nbsp; No [ &nbsp; ]</p>
+
+  <h3 style="margin-top: 15px;">Student Performance Analysis</h3>
+  <table>
+    <tr>
+      <th style="width: 12%;">CO No.</th>
+      <th>COURSE OUTCOME</th>
+      <th style="width: 28%;">Attainment Level (1-3)<br><small>Excellent (3) / Very Good (2) / Good (1)</small></th>
+    </tr>
+    <tr><td class="center-text">CO1</td><td>Identify problems based on societal /research needs.</td><td class="center-text">3</td></tr>
+    <tr><td class="center-text">CO2</td><td>Apply Knowledge and skills to solve societal problems in a group.</td><td class="center-text">3</td></tr>
+    <tr><td class="center-text">CO3</td><td>Develop interpersonal skills to work as a member of a group or leader.</td><td class="center-text">3</td></tr>
+    <tr><td class="center-text">CO4</td><td>Draw the proper inferences from available results through theoretical/ experimental/simulations.</td><td class="center-text">3</td></tr>
+    <tr><td class="center-text">CO5</td><td>Analyze the impact of solutions in societal and environmental contexts for sustainable development.</td><td class="center-text">3</td></tr>
+    <tr><td class="center-text">CO6</td><td>Use standard norms of engineering practices</td><td class="center-text">3</td></tr>
+    <tr><td class="center-text">CO7</td><td>Excel in written and oral communication.</td><td class="center-text">3</td></tr>
+    <tr><td class="center-text">CO8</td><td>Demonstrate capabilities of self-learning in a group, which leads to lifelong learning.</td><td class="center-text">3</td></tr>
+    <tr><td class="center-text">CO9</td><td>Demonstrate project management principles during project work.</td><td class="center-text">3</td></tr>
+  </table>
+
+  <p style="margin-top: 15px;">
+    ● Have you proposed a new model by adding new objectives/ideas? <strong>(Yes / No)</strong>: <u>Yes</u><br>
+    ● If yes, can it be filed as a Patent?: <u>Yes</u>
+  </p>
+
+  <div class="signatures" style="margin-top: 60px;">
+    <div>
+      _______________________<br>
+      <strong>Prof. Chetan Agarwal</strong><br>
+      (Internal Examiner)
+    </div>
+    <div>
+      _______________________<br>
+      <strong>Dr. Anjali Malviya</strong><br>
+      (HOD - Information Technology)
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
