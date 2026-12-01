@@ -13,6 +13,7 @@
 ![React](https://img.shields.io/badge/Frontend-React_+_Vite-61DAFB?logo=react&logoColor=black)
 ![Hardhat](https://img.shields.io/badge/Tooling-Hardhat-F7DF1E)
 ![Status](https://img.shields.io/badge/Status-Academic_Prototype-orange)
+![CI](https://github.com/achotanibhavikoffice-ui/InsureChain/actions/workflows/ci.yml/badge.svg)
 
 </div>
 
@@ -106,6 +107,10 @@ The smart contract learns only **one fact**: *"this wallet satisfies the policy 
 
 ## 5. System Architecture
 
+![InsureChain System Architecture](./InsureChain_Architecture_Diagram.png)
+
+![InsureChain Working Flow](./InsureChain_Working_Flow_Diagram.png)
+
 ### 5.1 High-Level Flow
 
 ```mermaid
@@ -149,9 +154,10 @@ sequenceDiagram
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Pending: Policy created for wallet
-    Pending --> Active: Valid eligibility proof
+    [*] --> Pending: createPolicy()
+    Pending --> PaymentDue: submitEligibilityProof() valid
     Pending --> Pending: Invalid proof (reverted)
+    PaymentDue --> Active: payFirstPremium() demo payment
     Active --> [*]
 ```
 
