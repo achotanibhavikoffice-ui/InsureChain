@@ -1,0 +1,54 @@
+name: InsureChain CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  contracts-and-frontend:
+    name: Build Frontend & Test Smart Contracts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Compile Solidity contracts
+        run: npm run contracts:compile
+
+      - name: Run Hardhat smart contract unit tests
+        run: npm run contracts:test
+
+      - name: Build Vite frontend bundle
+        run: npm run build
+
+  backend-check:
+    name: Backend Dependencies & Syntax Check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install backend dependencies
+        run: npm ci
+
+      - name: Validate backend server syntax
+        run: npm run check
