@@ -1,8 +1,10 @@
 {
-  "income": "850000",
-  "creditScore": "760",
-  "medicalRisk": "25",
-  "minIncome": "500000",
+  "income": "650000",
+  "creditScore": "750",
+  "medicalRisk": "18",
+  "secretSalt": "98472615349812736451234567890123456789",
+  "minIncome": "300000",
   "minCreditScore": "650",
-  "maxMedicalRisk": "40"
+  "maxMedicalRisk": "45",
+  "holderAddress": "917551056842671309452305380979543736893630245704"
 }
