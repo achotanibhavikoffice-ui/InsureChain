@@ -51,3 +51,30 @@
 html{font-size:17px}
 body{font-size:17px;line-height:1.55}
 .my-policies-disclaimer{margin:12px 0 18px;padding:13px 18px;border:2px solid #dce6ff;border-radius:10px;color:#405583;background:#f2f6ff;font-weight:600}
+
+/* ZKP Input / Output & Privacy Inspector (Steps 3 & 4) */
+.zkp-inspector{margin:16px 0 20px;padding:18px;border:1px solid #e2e8f4;border-radius:14px;background:#fbfcfe}
+.zkp-inspector-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.zkp-inspector-head h3{margin:4px 0 0;color:#24334c;font:800 18px/1.3 "Manrope",sans-serif}
+.zkp-inspector-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.zkp-pill{padding:5px 9px;border-radius:999px;background:#eef2ff;border:1px solid #dce3ff;color:#415bc4;font-size:11.5px;font-weight:800}
+.zkp-toggle-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid #dce2ee;border-radius:8px;background:#fff;color:#4a5a75;font-size:12px;font-weight:700}
+.zkp-toggle-btn:hover{border-color:#b8c7ec;color:#2e4ec1;background:#f5f8ff}
+.zkp-inspector-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.zkp-col{min-width:0;padding:14px;border-radius:12px;border:1px solid #e5eaf1;background:#fff}
+.zkp-col-private{border-color:#e2e6f5;background:#fafbff}
+.zkp-col-public{border-color:#d4efe3;background:#f8fdfa}
+.zkp-col-head{display:flex;flex-direction:column;gap:6px;margin-bottom:11px;padding-bottom:10px;border-bottom:1px solid #edf0f5}
+.zkp-col-head strong{color:#263650;font-size:14px}
+.zkp-badge{display:inline-flex;align-items:center;gap:5px;width:fit-content;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800}
+.zkp-badge-private{background:#eef1ff;color:#455cc0}
+.zkp-badge-public{background:#e6f8f0;color:#147a5b}
+.zkp-kv-list{margin:0;display:grid;gap:7px}
+.zkp-kv-list>div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:12.5px}
+.zkp-kv-list dt{color:#6f7d94;font-weight:600;white-space:nowrap}
+.zkp-kv-list dd{margin:0;color:#263650;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;font-weight:700;text-align:right;overflow-wrap:anywhere}
+.zkp-kv-list dd.zkp-ok{color:#147a5b}
+.zkp-calldata-details{margin-top:12px;padding-top:10px;border-top:1px solid #e9edf4}
+.zkp-calldata-details summary{color:#415bc4;font-size:12.5px;font-weight:800;cursor:pointer}
+.zkp-calldata-pre{margin:10px 0 0;padding:12px;border-radius:10px;background:#141e33;color:#dbeafe;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px;line-height:1.5;overflow-x:auto;max-height:240px}
+@media(max-width:780px){.zkp-inspector-grid{grid-template-columns:1fr}}

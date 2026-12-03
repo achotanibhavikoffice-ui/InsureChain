@@ -4,12 +4,20 @@ import Register from "./Register";
 import LandingPage from "./LandingPage";
 import DashboardOverview from "./DashboardOverview";
 import { getProvider, INSURANCE_PROVIDERS } from "./providers";
+import {
+  addressToField,
+  formatGroth16Calldata,
+  generateEligibilityProof,
+  generateSecretSalt,
+} from "./services/zkp";
 import { BrowserProvider, Contract, id } from "ethers";
 import {
   ArrowLeft,
   ArrowRight,
   Check,
   ChevronRight,
+  Eye,
+  EyeOff,
   FileCheck2,
   Fingerprint,
   LockKeyhole,
@@ -38,9 +46,9 @@ const INITIAL_FORM_DATA = {
   criticalIllnesses: [],
   creditScore: "750",
   medicalRisk: "0",
-  minIncome: "50000",
+  minIncome: "300000",
   minCreditScore: "650",
-  maxMedicalRisk: "100",
+  maxMedicalRisk: "45",
 };
 
 function calculateBmi(heightCm, weightKg) {
@@ -55,16 +63,27 @@ function calculateDemoMedicalRisk(data) {
   const chronicCount = (data.chronicConditions || []).filter((item) => item !== "None").length;
   const criticalCount = (data.criticalIllnesses || []).filter((item) => item !== "None").length;
   const bmiPoints = bmi !== null && (bmi < 18.5 || bmi >= 30) ? 10 : 0;
-  return Math.min(100, 10 + bmiPoints + chronicCount * 4 + criticalCount * 6);
+  return Math.min(100, 10 + bmiPoints + chronicCount * 6 + criticalCount * 10);
 }
 
-function buildProofInput(data) {
-  return { ...data, creditScore: "750", medicalRisk: String(calculateDemoMedicalRisk(data)) };
+function buildProofInput(data, provider) {
+  return {
+    ...data,
+    creditScore: String(data.creditScore ?? "").trim(),
+    medicalRisk: String(calculateDemoMedicalRisk(data)),
+    minIncome: String(provider?.minIncome ?? data.minIncome),
+    minCreditScore: String(provider?.minCreditScore ?? data.minCreditScore),
+    maxMedicalRisk: String(provider?.maxMedicalRisk ?? data.maxMedicalRisk),
+  };
 }
 
-function validateEligibilityInput(data) {
+function validateEligibilityInput(data, provider) {
   if (!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(data.panNumber || "")) {
     return "Enter a valid 10-character PAN number from the Form 16 declaration.";
+  }
+  const creditNum = Number(data.creditScore);
+  if (!Number.isInteger(creditNum) || creditNum < 300 || creditNum > 900) {
+    return "Enter a whole-number CIBIL credit score between 300 and 900.";
   }
   const height = Number(data.heightCm);
   const weight = Number(data.weightKg);
@@ -73,7 +92,7 @@ function validateEligibilityInput(data) {
   if (!(data.chronicConditions || []).length) return "Select a chronic condition or choose None.";
   if (!(data.criticalIllnesses || []).length) return "Select an illness history item or choose None.";
 
-  const proofInput = buildProofInput(data);
+  const proofInput = buildProofInput(data, provider);
   const ranges = {
     income: 64, minIncome: 64,
     creditScore: 16, minCreditScore: 16,
@@ -83,18 +102,28 @@ function validateEligibilityInput(data) {
     if (!/^[0-9]+$/.test(String(proofInput[field]))) return field + " must be a whole number greater than or equal to zero.";
     if (BigInt(proofInput[field]) >= 2n ** BigInt(bits)) return field + " is outside the supported range.";
   }
-  if (BigInt(proofInput.income) < BigInt(proofInput.minIncome)) return "Annual income must meet the demo minimum of INR 50,000.";
-  if (BigInt(proofInput.creditScore) < BigInt(proofInput.minCreditScore)) return "The internal demo credit score does not meet the demo threshold.";
-  if (BigInt(proofInput.medicalRisk) > BigInt(proofInput.maxMedicalRisk)) return "The calculated demo medical-risk score is above the configured threshold.";
+  if (BigInt(proofInput.income) < BigInt(proofInput.minIncome)) {
+    return `Annual income must meet the selected plan's on-chain minimum of INR ${Number(proofInput.minIncome).toLocaleString("en-IN")}.`;
+  }
+  if (BigInt(proofInput.creditScore) < BigInt(proofInput.minCreditScore)) {
+    return `Credit score must meet the selected plan's on-chain minimum of ${proofInput.minCreditScore}.`;
+  }
+  if (BigInt(proofInput.medicalRisk) > BigInt(proofInput.maxMedicalRisk)) {
+    return `Calculated medical risk (${proofInput.medicalRisk}) exceeds the selected plan's maximum threshold of ${proofInput.maxMedicalRisk}.`;
+  }
   return "";
 }
 function shorten(address) {
   return address ? `${address.slice(0, 6)}...${address.slice(-4)}` : "";
 }
+function shortenValue(value, head = 12, tail = 8) {
+  const text = String(value ?? "");
+  return text.length > head + tail + 3 ? `${text.slice(0, head)}…${text.slice(-tail)}` : text;
+}
 
 const POLICY_ABI = [
   "function getPolicyIds(address holder) view returns (uint256[])",
-  "function policies(uint256 policyId) view returns (address holder,uint256 createdAt,uint256 activatedAt,uint256 minIncome,uint256 minCreditScore,uint256 maxMedicalRisk,uint8 status)",
+  "function policies(uint256 policyId) view returns (address holder,uint256 planId,uint256 createdAt,uint256 activatedAt,uint256 minIncome,uint256 minCreditScore,uint256 maxMedicalRisk,uint256 nullifierHash,uint8 status)",
 ];
 
 function policyMetadataKey(chain, holder, id) {
@@ -142,6 +171,7 @@ function App() {
   // --- ZKP & TRANSACTION HASH STATES ---
   const [zkpData, setZkpData] = useState(null);
   const [zkpHash, setZkpHash] = useState("");
+  const [revealPrivateWitness, setRevealPrivateWitness] = useState(false);
   const [policyTxHash, setPolicyTxHash] = useState("");
   const [txHash, setTxHash] = useState("");
   const [policyId, setPolicyId] = useState("");
@@ -175,6 +205,7 @@ function App() {
     setRealZkpError("");
     setZkpData(null);
     setZkpHash("");
+    setRevealPrivateWitness(false);
     setPolicyTxHash("");
     setTxHash("");
     setPolicyId("");
@@ -483,8 +514,12 @@ function App() {
   async function processDataCollection() {
     if (operationActive.current) return;
     setRealZkpError("");
-    const proofInput = buildProofInput(formData);
-    const validationError = validateEligibilityInput(formData);
+    if (!chosenProvider) {
+      setRealZkpError("Select an insurance plan first.");
+      return;
+    }
+    const proofInput = buildProofInput(formData, chosenProvider);
+    const validationError = validateEligibilityInput(formData, chosenProvider);
     if (validationError) {
       setRealZkpError(validationError);
       return;
@@ -499,28 +534,41 @@ function App() {
     const revision = ++workflowRevision.current;
     try {
       setZkpBusy(true);
-      const snarkjs = await import("snarkjs");
-      
-      const wasmUrl = "/zkp/LifeInsuranceEligibility.wasm";
-      const zkeyUrl = "/zkp/LifeInsuranceEligibility_final.zkey";
+      const secretSalt = generateSecretSalt();
+      const holderAddressField = addressToField(account);
 
       const circuitInput = {
-        income: String(formData.income),
+        income: String(proofInput.income),
         creditScore: String(proofInput.creditScore),
         medicalRisk: String(proofInput.medicalRisk),
-        minIncome: String(formData.minIncome),
-        minCreditScore: String(formData.minCreditScore),
-        maxMedicalRisk: String(formData.maxMedicalRisk)
+        secretSalt,
+        minIncome: String(proofInput.minIncome),
+        minCreditScore: String(proofInput.minCreditScore),
+        maxMedicalRisk: String(proofInput.maxMedicalRisk),
+        holderAddress: holderAddressField,
       };
 
-      // Compile witness and generate Groth16 proof locally in browser
-      const { proof, publicSignals } = await snarkjs.groth16.fullProve(circuitInput, wasmUrl, zkeyUrl);
+      // Compile witness and generate wallet-bound Poseidon Groth16 proof locally in browser
+      const { proof, publicSignals, proveMs } = await generateEligibilityProof(circuitInput);
       if (revision !== workflowRevision.current) return;
-      
-      // Generate a 0x... cryptographic hash of the ZKP (same format as txHash)
+
+      const calldata = formatGroth16Calldata(proof, publicSignals);
+      // Generate a 0x... cryptographic digest of the ZKP payload
       const generatedHash = id(JSON.stringify({ proof, publicSignals }));
 
-      setZkpData({ proof, publicSignals });
+      setZkpData({
+        proof,
+        publicSignals,
+        proveMs,
+        calldata,
+        privateWitness: {
+          income: circuitInput.income,
+          creditScore: circuitInput.creditScore,
+          medicalRisk: circuitInput.medicalRisk,
+          secretSalt: circuitInput.secretSalt,
+        },
+        walletAddress: account,
+      });
       setZkpHash(generatedHash);
       setRecords({ financial: true, medical: true });
       setStep(3);
@@ -569,53 +617,68 @@ function App() {
       if (!deployedCode || deployedCode === "0x") {
         throw new Error(`No policy contract is deployed at ${policyAddress} on chain ${configuredChainId}. Deploy the contracts and update VITE_POLICY_CONTRACT_ADDRESS, then restart the frontend.`);
       }
-      
+
+      const signer = await provider.getSigner();
+      if (revision !== workflowRevision.current) return;
+      const signerAddress = await signer.getAddress();
+
       let currentZkp = zkpData;
-      if (!currentZkp) {
-        const snarkjs = await import("snarkjs");
-        const wasmUrl = "/zkp/LifeInsuranceEligibility.wasm";
-        const zkeyUrl = "/zkp/LifeInsuranceEligibility_final.zkey";
-        const validationError = validateEligibilityInput(formData);
+      if (!currentZkp || currentZkp.walletAddress?.toLowerCase() !== signerAddress.toLowerCase()) {
+        const validationError = validateEligibilityInput(formData, chosenProvider);
         if (validationError) throw new Error(validationError);
-        const proofInput = buildProofInput(formData);
+        const proofInput = buildProofInput(formData, chosenProvider);
+        const secretSalt = generateSecretSalt();
         const circuitInput = {
-          income: String(formData.income),
+          income: String(proofInput.income),
           creditScore: String(proofInput.creditScore),
           medicalRisk: String(proofInput.medicalRisk),
-          minIncome: String(formData.minIncome),
-          minCreditScore: String(formData.minCreditScore),
-          maxMedicalRisk: String(formData.maxMedicalRisk)
+          secretSalt,
+          minIncome: String(proofInput.minIncome),
+          minCreditScore: String(proofInput.minCreditScore),
+          maxMedicalRisk: String(proofInput.maxMedicalRisk),
+          holderAddress: addressToField(signerAddress),
         };
-        currentZkp = await snarkjs.groth16.fullProve(circuitInput, wasmUrl, zkeyUrl);
+        const generated = await generateEligibilityProof(circuitInput);
         if (revision !== workflowRevision.current) return;
+        const calldata = formatGroth16Calldata(generated.proof, generated.publicSignals);
+        currentZkp = {
+          ...generated,
+          calldata,
+          privateWitness: {
+            income: circuitInput.income,
+            creditScore: circuitInput.creditScore,
+            medicalRisk: circuitInput.medicalRisk,
+            secretSalt: circuitInput.secretSalt,
+          },
+          walletAddress: signerAddress,
+        };
         setZkpData(currentZkp);
-        setZkpHash(id(JSON.stringify(currentZkp)));
+        setZkpHash(id(JSON.stringify({ proof: generated.proof, publicSignals: generated.publicSignals })));
       }
 
       const { proof, publicSignals } = currentZkp;
-      if (!Array.isArray(publicSignals) || publicSignals.length !== 4 || BigInt(publicSignals[0]) !== 1n) {
-        throw new Error("The generated proof has an unexpected public signal layout or does not prove eligibility.");
+      if (!Array.isArray(publicSignals) || publicSignals.length !== 6 || BigInt(publicSignals[0]) !== 1n) {
+        throw new Error("The generated proof has an unexpected 6-signal layout or does not prove eligibility.");
       }
-      
-      const signer = await provider.getSigner();
-      if (revision !== workflowRevision.current) return;
+
       const abi = [
-        "function createPolicy(uint256,uint256,uint256) external returns (uint256)",
-        "function submitEligibilityProof(uint256,uint256[2],uint256[2][2],uint256[2],uint256[4]) external",
+        "function createPolicyForPlan(uint256 planId) external returns (uint256)",
+        "function submitEligibilityProof(uint256,uint256[2],uint256[2][2],uint256[2],uint256[6]) external",
         "function payFirstPremium(uint256) external",
         "function getPolicyIds(address holder) view returns (uint256[])",
-        "function policies(uint256 policyId) view returns (address holder,uint256 createdAt,uint256 activatedAt,uint256 minIncome,uint256 minCreditScore,uint256 maxMedicalRisk,uint8 status)",
-        "event PolicyCreated(uint256 indexed policyId, address indexed holder, uint256 minIncome, uint256 minCreditScore, uint256 maxMedicalRisk)"
+        "function policies(uint256 policyId) view returns (address holder,uint256 planId,uint256 createdAt,uint256 activatedAt,uint256 minIncome,uint256 minCreditScore,uint256 maxMedicalRisk,uint256 nullifierHash,uint8 status)",
+        "event PolicyCreated(uint256 indexed policyId, uint256 indexed planId, address indexed holder, uint256 minIncome, uint256 minCreditScore, uint256 maxMedicalRisk)"
       ];
       const contract = new Contract(policyAddress, abi, signer);
       try {
-        await contract.getPolicyIds(await signer.getAddress());
+        await contract.getPolicyIds(signerAddress);
       } catch {
         throw new Error(`The address in VITE_POLICY_CONTRACT_ADDRESS has code, but it is not a compatible LifeInsurancePolicy contract on chain ${configuredChainId}. Redeploy the policy contract and update the address.`);
       }
 
-      const signals = publicSignals.map((signal) => BigInt(signal));
-      
+      const formatted = formatGroth16Calldata(proof, publicSignals);
+      const { a, b, c, publicSignals: signals } = formatted;
+
       let activePolicyId = policyId ? BigInt(policyId) : null;
       if (activePolicyId === null) {
         let createReceipt = null;
@@ -632,7 +695,7 @@ function App() {
         }
 
         if (!createReceipt) {
-          const txCreate = await contract.createPolicy(signals[1], signals[2], signals[3]);
+          const txCreate = await contract.createPolicyForPlan(BigInt(chosenProvider.planId));
           if (revision !== workflowRevision.current) return;
           setPolicyTxHash(txCreate.hash);
           createReceipt = await txCreate.wait();
@@ -646,20 +709,17 @@ function App() {
         if (eventLog?.args?.policyId !== undefined) {
           activePolicyId = BigInt(eventLog.args.policyId);
         } else {
-          // Recover the ID from contract state if a wallet/provider omits or
-          // fails to decode the PolicyCreated event in the receipt.
-          const holder = await signer.getAddress();
-          const createdIds = await contract.getPolicyIds(holder);
+          const createdIds = await contract.getPolicyIds(signerAddress);
           const candidateId = createdIds.at(-1);
           if (candidateId === undefined) {
             throw new Error("The policy transaction succeeded, but no policy is registered for this wallet. Check that the configured address is the deployed LifeInsurancePolicy contract.");
           }
           const candidate = await contract.policies(candidateId);
           const matchesCreatedPolicy =
-            candidate.holder.toLowerCase() === holder.toLowerCase() &&
-            BigInt(candidate.minIncome) === signals[1] &&
-            BigInt(candidate.minCreditScore) === signals[2] &&
-            BigInt(candidate.maxMedicalRisk) === signals[3] &&
+            candidate.holder.toLowerCase() === signerAddress.toLowerCase() &&
+            BigInt(candidate.minIncome) === signals[2] &&
+            BigInt(candidate.minCreditScore) === signals[3] &&
+            BigInt(candidate.maxMedicalRisk) === signals[4] &&
             BigInt(candidate.status) === 1n;
           if (!matchesCreatedPolicy) {
             throw new Error("The newest policy for this wallet does not match the submitted proof thresholds. Check the contract deployment before retrying.");
@@ -670,13 +730,6 @@ function App() {
       }
       rememberSelectedPolicy(activePolicyId);
       setPoliciesRefreshVersion((version) => version + 1);
-
-      const a = [BigInt(proof.pi_a[0]), BigInt(proof.pi_a[1])];
-      const b = [
-        [BigInt(proof.pi_b[0][1]), BigInt(proof.pi_b[0][0])],
-        [BigInt(proof.pi_b[1][1]), BigInt(proof.pi_b[1][0])]
-      ];
-      const c = [BigInt(proof.pi_c[0]), BigInt(proof.pi_c[1])];
 
       if (txHash) {
         const previousReceipt = await provider.getTransactionReceipt(txHash);
@@ -755,6 +808,76 @@ function App() {
     setPaymentTxHash("");
     setDashboardView("onboarding");
     setShowPaymentModal(true);
+  }
+
+  function renderZkpInspector() {
+    if (!zkpData?.publicSignals || zkpData.publicSignals.length !== 6) return null;
+    const pub = zkpData.publicSignals;
+    const priv = zkpData.privateWitness || {};
+    const calldataPreview = JSON.stringify(
+      {
+        function: "submitEligibilityProof(policyId, a, b, c, publicSignals[6])",
+        a: zkpData.calldata ? zkpData.calldata.a.map((v) => v.toString()) : [],
+        b: zkpData.calldata ? zkpData.calldata.b.map((row) => row.map((v) => v.toString())) : [],
+        c: zkpData.calldata ? zkpData.calldata.c.map((v) => v.toString()) : [],
+        publicSignals: pub,
+      },
+      null,
+      2
+    );
+    return (
+      <section className="zkp-inspector" aria-label="ZKP Input and Output Privacy Inspector">
+        <div className="zkp-inspector-head">
+          <div>
+            <span className="declaration-kicker">GROTH16 · BN254 · POSEIDON NULLIFIER</span>
+            <h3>ZKP Input / Output &amp; Privacy Inspector</h3>
+          </div>
+          <div className="zkp-inspector-meta">
+            {zkpData.proveMs ? <span className="zkp-pill">Proved locally in {zkpData.proveMs} ms</span> : null}
+            <button
+              type="button"
+              className="zkp-toggle-btn"
+              onClick={() => setRevealPrivateWitness((prev) => !prev)}
+            >
+              {revealPrivateWitness ? <EyeOff size={14} /> : <Eye size={14} />}
+              {revealPrivateWitness ? "Mask private witness" : "Reveal private witness"}
+            </button>
+          </div>
+        </div>
+        <div className="zkp-inspector-grid">
+          <div className="zkp-col zkp-col-private">
+            <div className="zkp-col-head">
+              <strong>Private Inputs (Witness)</strong>
+              <span className="zkp-badge zkp-badge-private"><LockKeyhole size={12} /> Browser only · Never sent on-chain</span>
+            </div>
+            <dl className="zkp-kv-list">
+              <div><dt>income</dt><dd>{revealPrivateWitness ? `INR ${Number(priv.income || 0).toLocaleString("en-IN")}` : "••••••••"}</dd></div>
+              <div><dt>creditScore</dt><dd>{revealPrivateWitness ? priv.creditScore : "•••"}</dd></div>
+              <div><dt>medicalRisk</dt><dd>{revealPrivateWitness ? `${priv.medicalRisk} / 100` : "•• / 100"}</dd></div>
+              <div><dt>secretSalt (128-bit)</dt><dd title={revealPrivateWitness ? priv.secretSalt : "Hidden"}>{revealPrivateWitness ? shortenValue(priv.secretSalt, 10, 6) : "••••••••••••••••"}</dd></div>
+            </dl>
+          </div>
+          <div className="zkp-col zkp-col-public">
+            <div className="zkp-col-head">
+              <strong>Public Signals (Sent On-Chain)</strong>
+              <span className="zkp-badge zkp-badge-public"><ShieldCheck size={12} /> Verified by Groth16Verifier.sol</span>
+            </div>
+            <dl className="zkp-kv-list">
+              <div><dt>[0] eligible (output)</dt><dd className="zkp-ok">{pub[0] === "1" ? "1 (Eligible)" : "0 (Ineligible)"}</dd></div>
+              <div><dt>[1] nullifierHash (Poseidon)</dt><dd title={pub[1]}>{shortenValue(pub[1], 12, 8)}</dd></div>
+              <div><dt>[2] minIncome (plan)</dt><dd>INR {Number(pub[2]).toLocaleString("en-IN")}</dd></div>
+              <div><dt>[3] minCreditScore (plan)</dt><dd>{pub[3]}</dd></div>
+              <div><dt>[4] maxMedicalRisk (plan)</dt><dd>{pub[4]}</dd></div>
+              <div><dt>[5] holderAddress (wallet)</dt><dd title={pub[5]}>{shorten(zkpData.walletAddress || account)}</dd></div>
+            </dl>
+          </div>
+        </div>
+        <details className="zkp-calldata-details">
+          <summary>Inspect exact Groth16 proof π &amp; Solidity calldata sent to blockchain (zero raw records)</summary>
+          <pre className="zkp-calldata-pre">{calldataPreview}</pre>
+        </details>
+      </section>
+    );
   }
 
   // Public home page and account screens.
@@ -911,7 +1034,12 @@ function App() {
                     <label className="onboarding-label">Annual income (INR)
                       <input className="onboarding-input" name="income" type="number" min="0" step="1" inputMode="numeric" value={formData.income} onChange={handleInputChange} required disabled={zkpBusy} />
                     </label>
-                    <div className="declaration-note">Demo eligibility rule: income must be at least INR 50,000 per year.</div>
+                    <label className="onboarding-label">Credit score (CIBIL 300–900)
+                      <input className="onboarding-input" name="creditScore" type="number" min="300" max="900" step="1" inputMode="numeric" value={formData.creditScore} onChange={handleInputChange} required disabled={zkpBusy} />
+                    </label>
+                    <div className="declaration-note">
+                      On-chain plan thresholds ({chosenProvider?.initials || "Plan"}): Income ≥ INR {Number(chosenProvider?.minIncome ?? formData.minIncome).toLocaleString("en-IN")} · Credit ≥ {chosenProvider?.minCreditScore ?? formData.minCreditScore} · Medical risk ≤ {chosenProvider?.maxMedicalRisk ?? formData.maxMedicalRisk}.
+                    </div>
                   </section>
                   <section className="declaration-card" aria-labelledby="medical-title">
                     <span className="declaration-kicker">PART 2</span>
@@ -965,6 +1093,8 @@ function App() {
                   </div>
                 )}
 
+                {renderZkpInspector()}
+
                 <button className="primary-btn" disabled={zkpBusy || wrongNetwork || !chosenProvider} onClick={openTermsReview}>
                   Review Terms & Submit Proof <ArrowRight size={18} />
                 </button>
@@ -1013,6 +1143,8 @@ function App() {
                     </div>
                   </div>
                 )}
+
+                {renderZkpInspector()}
 
                 {verified && !premiumPaid && <button className="primary-btn" onClick={() => setShowPaymentModal(true)} disabled={paymentBusy || wrongNetwork} style={{ marginTop: 16 }}>
                   {paymentBusy ? "Recording demo payment..." : "Pay first premium & activate policy"} <ArrowRight size={18} />
