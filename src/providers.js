@@ -1,6 +1,7 @@
 export const INSURANCE_PROVIDERS = [
   {
-    id: "lic", initials: "LIC", name: "Life Insurance Corporation of India", plan: "LIC’s Digi Term", accent: "#168261", soft: "#eaf7f1", href: "https://licindia.in/term-assurance-plans",
+    id: "lic", planId: 1, minIncome: 300000, minCreditScore: 650, maxMedicalRisk: 45,
+    initials: "LIC", name: "Life Insurance Corporation of India", plan: "LIC’s Digi Term", accent: "#168261", soft: "#eaf7f1", href: "https://licindia.in/term-assurance-plans",
     termsVersion: "LIC-DIGI-TERM-512N356V02", termsSourceUrl: "https://licindia.in/documents/20121/1243736/Policy%2BDocument_LIC%27s_Digi%2BTerm_V02.pdf/0797393b-4ddf-ac11-6cf2-a0fdea86d82c?t=1732264538490",
     terms: [
       "This is a term assurance plan; the policy schedule controls the selected cover, premium mode, and policy term.",
@@ -10,7 +11,8 @@ export const INSURANCE_PROVIDERS = [
     ],
   },
   {
-    id: "hdfc", initials: "H", name: "HDFC Life", plan: "Click 2 Protect Supreme Plus", accent: "#b34852", soft: "#fff0f1", href: "https://www.hdfclife.com/term-insurance-plans/click-2-protect-supreme-plus",
+    id: "hdfc", planId: 2, minIncome: 500000, minCreditScore: 700, maxMedicalRisk: 40,
+    initials: "H", name: "HDFC Life", plan: "Click 2 Protect Supreme Plus", accent: "#b34852", soft: "#fff0f1", href: "https://www.hdfclife.com/term-insurance-plans/click-2-protect-supreme-plus",
     termsVersion: "HDFC-C2P-SUPREME-PLUS-101N189V03", termsSourceUrl: "https://www.hdfclife.com/content/dam/hdfclifeinsurancecompany/products-page/brochure-pdf/HDFC-Life-click-2-protect-supreme-plus.pdf",
     terms: [
       "The plan offers Life, Life Plus, and Life Goal options. Death cover and any accidental-death, terminal-illness, or varying-cover benefit depend on the option and policy schedule selected.",
@@ -20,7 +22,8 @@ export const INSURANCE_PROVIDERS = [
     ],
   },
   {
-    id: "icici", initials: "ICICI", name: "ICICI Prudential Life", plan: "iProtect Smart Plus", accent: "#b87919", soft: "#fff6e7", href: "https://www.iciciprulife.com/term-insurance-plans/iprotect-smart-plus-term-plan.html",
+    id: "icici", planId: 3, minIncome: 400000, minCreditScore: 680, maxMedicalRisk: 45,
+    initials: "ICICI", name: "ICICI Prudential Life", plan: "iProtect Smart Plus", accent: "#b87919", soft: "#fff6e7", href: "https://www.iciciprulife.com/term-insurance-plans/iprotect-smart-plus-term-plan.html",
     termsVersion: "ICICI-IPROTECT-SMART-PLUS-105N205V01", termsSourceUrl: "https://www.iciciprulife.com/content/dam/icicipru/brochures/ICICI%20Pru%20iProtect%20Smart.pdf",
     terms: [
       "Benefits and payout choices depend on the selected variant. Accidental Death Benefit applies only to eligible options and has separate exclusions.",
@@ -30,7 +33,8 @@ export const INSURANCE_PROVIDERS = [
     ],
   },
   {
-    id: "sbi", initials: "SBI", name: "SBI Life Insurance", plan: "Smart Shield Premier", accent: "#3a69ae", soft: "#edf4ff", href: "https://www.sbilife.co.in/web/epolicy/smart-shield-premier",
+    id: "sbi", planId: 4, minIncome: 350000, minCreditScore: 660, maxMedicalRisk: 50,
+    initials: "SBI", name: "SBI Life Insurance", plan: "Smart Shield Premier", accent: "#3a69ae", soft: "#edf4ff", href: "https://www.sbilife.co.in/web/epolicy/smart-shield-premier",
     termsVersion: "SBI-SMART-SHIELD-PREMIER-111N145V01", termsSourceUrl: "https://www.sbilife.co.in/documents/96018/51031450/SBI_Life_-Smart_Shield_Premier_Brochure_eng.pdf/bb6c3500-7006-c394-4f94-2c93acf02a38?t=1789633276679",
     terms: [
       "Choose either Level Cover or Increasing Cover. The plan is a pure term product and does not provide a maturity benefit.",
@@ -40,7 +44,8 @@ export const INSURANCE_PROVIDERS = [
     ],
   },
   {
-    id: "tata", initials: "TATA", name: "Tata AIA Life Insurance", plan: "Sampoorna Raksha Promise", accent: "#6b58ad", soft: "#f2efff", href: "https://www.tataaia.com/life-insurance-plans/term-insurance/sampoorna-raksha-promise.html",
+    id: "tata", planId: 5, minIncome: 450000, minCreditScore: 700, maxMedicalRisk: 40,
+    initials: "TATA", name: "Tata AIA Life Insurance", plan: "Sampoorna Raksha Promise", accent: "#6b58ad", soft: "#f2efff", href: "https://www.tataaia.com/life-insurance-plans/term-insurance/sampoorna-raksha-promise.html",
     termsVersion: "TATA-SAMPOORNA-RAKSHA-PROMISE-110N176V13", termsSourceUrl: "https://www.tataaia.com/content/dam/tataaialifeinsurancecompanylimited/life-insurance-plans/term-insurance/sampoorna-raksha-promise/Sampoorna-raksha-Promise-V13-Brochure.pdf",
     terms: [
       "Benefits depend on the selected Life Promise, Life Promise Plus, joint-life, or other available variant. Premium-return and optional benefits apply only when selected and shown in the policy schedule.",
@@ -50,7 +55,8 @@ export const INSURANCE_PROVIDERS = [
     ],
   },
   {
-    id: "axismax", initials: "AXIS", name: "Axis Max Life Insurance", plan: "Smart Term Plan Plus", accent: "#315b83", soft: "#edf4fa", href: "https://www.axismaxlife.com/term-insurance-plans/smart-term-plan-plus",
+    id: "axismax", planId: 6, minIncome: 300000, minCreditScore: 650, maxMedicalRisk: 50,
+    initials: "AXIS", name: "Axis Max Life Insurance", plan: "Smart Term Plan Plus", accent: "#315b83", soft: "#edf4fa", href: "https://www.axismaxlife.com/term-insurance-plans/smart-term-plan-plus",
     termsVersion: "AXIS-MAX-SMART-TERM-PLAN-PLUS", termsSourceUrl: "https://www.axismaxlife.com/term-insurance-plans/smart-term-plan-plus",
     terms: [
       "The plan has multiple cover variants, including level, income, whole-life, and credit-protection choices. The policy schedule determines the selected cover and benefits.",
