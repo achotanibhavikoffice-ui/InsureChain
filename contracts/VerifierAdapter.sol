@@ -2,16 +2,15 @@
 pragma solidity ^0.8.20;
 
 /**
- * Optional adapter interface for a snarkjs-generated verifier.sol.
- * snarkjs exports a verifier whose verifyProof signature is compatible with
- * the interface used by LifeInsurancePolicy.
+ * Optional adapter interface for a snarkjs-generated Groth16 verifier.
+ * Exposes the 6-signal verifyProof signature used by LifeInsurancePolicy.
  */
 interface IGeneratedGroth16Verifier {
     function verifyProof(
         uint256[2] calldata a,
         uint256[2][2] calldata b,
         uint256[2] calldata c,
-        uint256[4] calldata input
+        uint256[6] calldata input
     ) external view returns (bool);
 }
 
@@ -27,7 +26,7 @@ contract VerifierAdapter {
         uint256[2] calldata a,
         uint256[2][2] calldata b,
         uint256[2] calldata c,
-        uint256[4] calldata input
+        uint256[6] calldata input
     ) external view returns (bool) {
         return generatedVerifier.verifyProof(a, b, c, input);
     }
