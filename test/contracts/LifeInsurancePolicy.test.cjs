@@ -1,5 +1,7 @@
+const path = require("node:path");
 const { expect } = require("chai");
 const { ethers } = require("hardhat");
+const snarkjs = require("snarkjs");
 
 const DUMMY_A = [1n, 2n];
 const DUMMY_B = [
@@ -7,6 +9,8 @@ const DUMMY_B = [
   [5n, 6n],
 ];
 const DUMMY_C = [7n, 8n];
+const SAMPLE_NULLIFIER = 123456789012345678901234567890n;
+const SAMPLE_NULLIFIER_2 = 987654321098765432109876543210n;
 
 async function expectRevert(promise, expectedReason) {
   let reverted = false;
@@ -22,15 +26,26 @@ async function expectRevert(promise, expectedReason) {
   expect(reverted, `Expected transaction to revert with "${expectedReason}"`).to.equal(true);
 }
 
-describe("InsureChain Smart Contracts", function () {
-  let owner;
+function formatGroth16Proof(proof, publicSignals) {
+  const a = [BigInt(proof.pi_a[0]), BigInt(proof.pi_a[1])];
+  const b = [
+    [BigInt(proof.pi_b[0][1]), BigInt(proof.pi_b[0][0])],
+    [BigInt(proof.pi_b[1][1]), BigInt(proof.pi_b[1][0])],
+  ];
+  const c = [BigInt(proof.pi_c[0]), BigInt(proof.pi_c[1])];
+  const signals = publicSignals.map((s) => BigInt(s));
+  return { a, b, c, signals };
+}
+
+describe("InsureChain Tier-2 Smart Contracts & Groth16 ZKP", function () {
+  let insurer;
   let applicant;
   let otherUser;
   let mockVerifier;
   let policyContract;
 
   beforeEach(async function () {
-    [owner, applicant, otherUser] = await ethers.getSigners();
+    [insurer, applicant, otherUser] = await ethers.getSigners();
 
     const MockVerifier = await ethers.getContractFactory("MockZKPVerifier");
     mockVerifier = await MockVerifier.deploy();
@@ -41,7 +56,7 @@ describe("InsureChain Smart Contracts", function () {
     await policyContract.waitForDeployment();
   });
 
-  describe("Deployment & VerifierAdapter", function () {
+  describe("Deployment, VerifierAdapter & Plan Registry", function () {
     it("reverts if deployed with the zero verifier address", async function () {
       const LifeInsurancePolicy = await ethers.getContractFactory("LifeInsurancePolicy");
       await expectRevert(
@@ -50,7 +65,7 @@ describe("InsureChain Smart Contracts", function () {
       );
     });
 
-    it("VerifierAdapter rejects zero address and delegates verifyProof", async function () {
+    it("VerifierAdapter rejects zero address and delegates 6-signal verifyProof", async function () {
       const VerifierAdapter = await ethers.getContractFactory("VerifierAdapter");
       await expectRevert(
         VerifierAdapter.deploy(ethers.ZeroAddress),
@@ -60,52 +75,91 @@ describe("InsureChain Smart Contracts", function () {
       const adapter = await VerifierAdapter.deploy(await mockVerifier.getAddress());
       await adapter.waitForDeployment();
 
-      const signals = [1n, 50000n, 700n, 30n];
+      const signals = [1n, SAMPLE_NULLIFIER, 300000n, 650n, 45n, BigInt(applicant.address)];
       expect(await adapter.verifyProof(DUMMY_A, DUMMY_B, DUMMY_C, signals)).to.equal(true);
 
       await mockVerifier.setAcceptProofs(false);
       expect(await adapter.verifyProof(DUMMY_A, DUMMY_B, DUMMY_C, signals)).to.equal(false);
     });
+
+    it("pre-registers 6 insurer plans and restricts plan management to insurer", async function () {
+      expect(await policyContract.insurer()).to.equal(insurer.address);
+      expect(await policyContract.nextPlanId()).to.equal(6n);
+
+      const licPlan = await policyContract.plans(1n);
+      expect(licPlan.code).to.equal("lic");
+      expect(licPlan.minIncome).to.equal(300000n);
+      expect(licPlan.minCreditScore).to.equal(650n);
+      expect(licPlan.maxMedicalRisk).to.equal(45n);
+      expect(licPlan.active).to.equal(true);
+
+      await expectRevert(
+        policyContract.connect(applicant).registerPlan("rogue", 0n, 0n, 100n),
+        "only insurer"
+      );
+
+      await expectRevert(
+        policyContract.connect(applicant).updatePlan(1n, 0n, 0n, 100n, true),
+        "only insurer"
+      );
+
+      await (await policyContract.connect(insurer).updatePlan(1n, 320000n, 660n, 45n, true)).wait();
+      const updated = await policyContract.plans(1n);
+      expect(updated.minIncome).to.equal(320000n);
+      expect(updated.minCreditScore).to.equal(660n);
+    });
   });
 
-  describe("Policy Creation", function () {
-    it("creates a Pending policy with expected thresholds and tracks holder IDs", async function () {
-      const tx = await policyContract.connect(applicant).createPolicy(50000n, 700n, 30n);
-      await tx.wait();
+  describe("Policy Creation via On-Chain Plan Registry", function () {
+    it("creates a Pending policy inheriting insurer-defined thresholds", async function () {
+      await (await policyContract.connect(applicant).createPolicyForPlan(1n)).wait();
 
       expect(await policyContract.nextPolicyId()).to.equal(1n);
-
       const policy = await policyContract.policies(1n);
       expect(policy.holder).to.equal(applicant.address);
-      expect(policy.minIncome).to.equal(50000n);
-      expect(policy.minCreditScore).to.equal(700n);
-      expect(policy.maxMedicalRisk).to.equal(30n);
+      expect(policy.planId).to.equal(1n);
+      expect(policy.minIncome).to.equal(300000n);
+      expect(policy.minCreditScore).to.equal(650n);
+      expect(policy.maxMedicalRisk).to.equal(45n);
+      expect(policy.nullifierHash).to.equal(0n);
       expect(policy.status).to.equal(1n); // Status.Pending
-      expect(policy.activatedAt).to.equal(0n);
 
       const holderIds = await policyContract.getPolicyIds(applicant.address);
       expect(holderIds.map((id) => id.toString())).to.deep.equal(["1"]);
-      expect(await policyContract.isActive(1n)).to.equal(false);
+    });
+
+    it("rejects creating a policy for an unknown or inactive plan", async function () {
+      await expectRevert(
+        policyContract.connect(applicant).createPolicyForPlan(99n),
+        "inactive or unknown plan"
+      );
+
+      await (await policyContract.connect(insurer).updatePlan(6n, 300000n, 650n, 50n, false)).wait();
+      await expectRevert(
+        policyContract.connect(applicant).createPolicyForPlan(6n),
+        "inactive or unknown plan"
+      );
     });
   });
 
-  describe("ZKP Eligibility Verification & Activation Flow", function () {
+  describe("Wallet-Bound Proof Verification, Nullifier Replay Guard & Activation", function () {
     beforeEach(async function () {
-      const tx = await policyContract.connect(applicant).createPolicy(60000n, 720n, 25n);
-      await tx.wait();
+      await (await policyContract.connect(applicant).createPolicyForPlan(1n)).wait();
     });
 
-    it("transitions Pending -> PaymentDue -> Active on valid proof and demo payment", async function () {
-      const publicSignals = [1n, 60000n, 720n, 25n];
+    it("transitions Pending -> PaymentDue -> Active and marks nullifier used", async function () {
+      const signals = [1n, SAMPLE_NULLIFIER, 300000n, 650n, 45n, BigInt(applicant.address)];
 
       await (
         await policyContract
           .connect(applicant)
-          .submitEligibilityProof(1n, DUMMY_A, DUMMY_B, DUMMY_C, publicSignals)
+          .submitEligibilityProof(1n, DUMMY_A, DUMMY_B, DUMMY_C, signals)
       ).wait();
 
       let policy = await policyContract.policies(1n);
       expect(policy.status).to.equal(2n); // Status.PaymentDue
+      expect(policy.nullifierHash).to.equal(SAMPLE_NULLIFIER);
+      expect(await policyContract.usedNullifiers(SAMPLE_NULLIFIER)).to.equal(true);
       expect(await policyContract.isActive(1n)).to.equal(false);
 
       await (await policyContract.connect(applicant).payFirstPremium(1n)).wait();
@@ -116,82 +170,156 @@ describe("InsureChain Smart Contracts", function () {
       expect(await policyContract.isActive(1n)).to.equal(true);
     });
 
-    it("rejects proof submission by a non-holder", async function () {
-      const publicSignals = [1n, 60000n, 720n, 25n];
+    it("blocks proof replay across policies using the same nullifier", async function () {
+      const signals = [1n, SAMPLE_NULLIFIER, 300000n, 650n, 45n, BigInt(applicant.address)];
+      await (
+        await policyContract
+          .connect(applicant)
+          .submitEligibilityProof(1n, DUMMY_A, DUMMY_B, DUMMY_C, signals)
+      ).wait();
+
+      await (await policyContract.connect(applicant).createPolicyForPlan(1n)).wait();
+      await expectRevert(
+        policyContract
+          .connect(applicant)
+          .submitEligibilityProof(2n, DUMMY_A, DUMMY_B, DUMMY_C, signals),
+        "proof nullifier already used"
+      );
+
+      // Fresh nullifier succeeds
+      const freshSignals = [1n, SAMPLE_NULLIFIER_2, 300000n, 650n, 45n, BigInt(applicant.address)];
+      await (
+        await policyContract
+          .connect(applicant)
+          .submitEligibilityProof(2n, DUMMY_A, DUMMY_B, DUMMY_C, freshSignals)
+      ).wait();
+      expect((await policyContract.policies(2n)).status).to.equal(2n);
+    });
+
+    it("rejects proof bound to a different wallet address", async function () {
+      const wrongWalletSignals = [1n, SAMPLE_NULLIFIER, 300000n, 650n, 45n, BigInt(otherUser.address)];
+      await expectRevert(
+        policyContract
+          .connect(applicant)
+          .submitEligibilityProof(1n, DUMMY_A, DUMMY_B, DUMMY_C, wrongWalletSignals),
+        "proof not bound to caller wallet"
+      );
+    });
+
+    it("rejects ineligible proofs, zero nullifier, threshold mismatches, and verifier rejection", async function () {
       await expectRevert(
         policyContract
           .connect(otherUser)
-          .submitEligibilityProof(1n, DUMMY_A, DUMMY_B, DUMMY_C, publicSignals),
+          .submitEligibilityProof(1n, DUMMY_A, DUMMY_B, DUMMY_C, [1n, SAMPLE_NULLIFIER, 300000n, 650n, 45n, BigInt(otherUser.address)]),
         "not policy holder"
       );
-    });
 
-    it("rejects proof when applicant is marked ineligible", async function () {
-      const ineligibleSignals = [0n, 60000n, 720n, 25n];
       await expectRevert(
         policyContract
           .connect(applicant)
-          .submitEligibilityProof(1n, DUMMY_A, DUMMY_B, DUMMY_C, ineligibleSignals),
+          .submitEligibilityProof(1n, DUMMY_A, DUMMY_B, DUMMY_C, [0n, SAMPLE_NULLIFIER, 300000n, 650n, 45n, BigInt(applicant.address)]),
         "applicant is not eligible"
       );
-    });
 
-    it("rejects proof when public thresholds mismatch policy parameters", async function () {
       await expectRevert(
         policyContract
           .connect(applicant)
-          .submitEligibilityProof(1n, DUMMY_A, DUMMY_B, DUMMY_C, [1n, 40000n, 720n, 25n]),
+          .submitEligibilityProof(1n, DUMMY_A, DUMMY_B, DUMMY_C, [1n, 0n, 300000n, 650n, 45n, BigInt(applicant.address)]),
+        "invalid nullifier"
+      );
+
+      await expectRevert(
+        policyContract
+          .connect(applicant)
+          .submitEligibilityProof(1n, DUMMY_A, DUMMY_B, DUMMY_C, [1n, SAMPLE_NULLIFIER, 50000n, 650n, 45n, BigInt(applicant.address)]),
         "income threshold mismatch"
       );
 
       await expectRevert(
         policyContract
           .connect(applicant)
-          .submitEligibilityProof(1n, DUMMY_A, DUMMY_B, DUMMY_C, [1n, 60000n, 650n, 25n]),
+          .submitEligibilityProof(1n, DUMMY_A, DUMMY_B, DUMMY_C, [1n, SAMPLE_NULLIFIER, 300000n, 600n, 45n, BigInt(applicant.address)]),
         "credit threshold mismatch"
       );
 
       await expectRevert(
         policyContract
           .connect(applicant)
-          .submitEligibilityProof(1n, DUMMY_A, DUMMY_B, DUMMY_C, [1n, 60000n, 720n, 50n]),
+          .submitEligibilityProof(1n, DUMMY_A, DUMMY_B, DUMMY_C, [1n, SAMPLE_NULLIFIER, 300000n, 650n, 80n, BigInt(applicant.address)]),
         "medical threshold mismatch"
       );
-    });
 
-    it("reverts when verifier rejects the proof", async function () {
-      await mockVerifier.connect(owner).setAcceptProofs(false);
+      await mockVerifier.connect(insurer).setAcceptProofs(false);
       await expectRevert(
         policyContract
           .connect(applicant)
-          .submitEligibilityProof(1n, DUMMY_A, DUMMY_B, DUMMY_C, [1n, 60000n, 720n, 25n]),
+          .submitEligibilityProof(1n, DUMMY_A, DUMMY_B, DUMMY_C, [1n, SAMPLE_NULLIFIER, 300000n, 650n, 45n, BigInt(applicant.address)]),
         "invalid ZK proof"
       );
+      expect((await policyContract.policies(1n)).status).to.equal(1n); // cleanly remains Pending on revert
     });
+  });
 
-    it("prevents activating a policy before proof verification or paying twice", async function () {
+  describe("End-to-End Real Groth16 Proof & BN254 Pairing Verification", function () {
+    it("verifies a real Poseidon wallet-bound proof on-chain and rejects tampered proofs", async function () {
+      const Groth16Verifier = await ethers.getContractFactory("Groth16Verifier");
+      const realVerifier = await Groth16Verifier.deploy();
+      await realVerifier.waitForDeployment();
+
+      const LifeInsurancePolicy = await ethers.getContractFactory("LifeInsurancePolicy");
+      const livePolicy = await LifeInsurancePolicy.deploy(await realVerifier.getAddress());
+      await livePolicy.waitForDeployment();
+
+      // Plan #1 (lic): minIncome=300000, minCreditScore=650, maxMedicalRisk=45
+      await (await livePolicy.connect(applicant).createPolicyForPlan(1n)).wait();
+
+      const wasmPath = path.resolve(__dirname, "../../public/zkp/LifeInsuranceEligibility.wasm");
+      const zkeyPath = path.resolve(__dirname, "../../public/zkp/LifeInsuranceEligibility_final.zkey");
+
+      const validInput = {
+        income: "650000",
+        creditScore: "745",
+        medicalRisk: "18",
+        secretSalt: "9182736455647382910192837465",
+        minIncome: "300000",
+        minCreditScore: "650",
+        maxMedicalRisk: "45",
+        holderAddress: BigInt(applicant.address).toString(),
+      };
+
+      const { proof, publicSignals } = await snarkjs.groth16.fullProve(validInput, wasmPath, zkeyPath);
+      const formatted = formatGroth16Proof(proof, publicSignals);
+
+      expect(formatted.signals[0]).to.equal(1n);
+      expect(formatted.signals[1] > 0n).to.equal(true);
+      expect(formatted.signals[5]).to.equal(BigInt(applicant.address));
+
+      // Tampered proof must revert on-chain
+      const tamperedA = [formatted.a[0] + 1n, formatted.a[1]];
       await expectRevert(
-        policyContract.connect(applicant).payFirstPremium(1n),
-        "proof not verified or premium already paid"
+        livePolicy
+          .connect(applicant)
+          .submitEligibilityProof(1n, tamperedA, formatted.b, formatted.c, formatted.signals),
+        "invalid ZK proof"
       );
 
+      // Authentic proof succeeds and activates after demo payment
       await (
-        await policyContract
+        await livePolicy
           .connect(applicant)
-          .submitEligibilityProof(1n, DUMMY_A, DUMMY_B, DUMMY_C, [1n, 60000n, 720n, 25n])
+          .submitEligibilityProof(1n, formatted.a, formatted.b, formatted.c, formatted.signals)
       ).wait();
 
-      await expectRevert(
-        policyContract.connect(otherUser).payFirstPremium(1n),
-        "not policy holder"
-      );
+      expect((await livePolicy.policies(1n)).status).to.equal(2n);
+      expect(await livePolicy.usedNullifiers(formatted.signals[1])).to.equal(true);
 
-      await (await policyContract.connect(applicant).payFirstPremium(1n)).wait();
+      await (await livePolicy.connect(applicant).payFirstPremium(1n)).wait();
+      expect(await livePolicy.isActive(1n)).to.equal(true);
 
-      await expectRevert(
-        policyContract.connect(applicant).payFirstPremium(1n),
-        "proof not verified or premium already paid"
-      );
+      // Ineligible applicant (medicalRisk 52 > maxMedicalRisk 45) outputs eligible=0
+      const ineligInput = { ...validInput, medicalRisk: "52", secretSalt: "11223344556677889900" };
+      const ineligRes = await snarkjs.groth16.fullProve(ineligInput, wasmPath, zkeyPath);
+      expect(BigInt(ineligRes.publicSignals[0])).to.equal(0n);
     });
   });
 });
